@@ -1,0 +1,186 @@
+{
+  "name": "Aayush Kumar Yadav",
+  "tagline": "Competitive programmer who ships.",
+  "intro": "Third-year Computer Engineering student at K.J. Somaiya School of Engineering and Joint Tech Head at CSI-KJSSE.",
+  "location": "Navi Mumbai, IN",
+  "email": "aayush.yadav1@somaiya.edu",
+  "links": [
+    { "label": "GitHub", "href": "https://github.com/ellometa" },
+    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/aayush-meta/" },
+    { "label": "Codeforces", "href": "https://codeforces.com/profile/aayush.yadav" }
+  ],
+  "resume": "/Aayush_Yadav_Resume.pdf",
+  "projects": [
+    {
+      "name": "HAL",
+      "summary": "A chart copilot that reads market structure and answers in plain language.",
+      "stack": ["Python", "FastAPI", "pandas", "Gemini API", "JavaScript"],
+      "context": "Solo, 2026",
+      "points": [
+        "4 deterministic market-structure detectors with 33 tests; Gemini answers stream over SSE.",
+        "Chrome extension on TradingView with per-chart chat history and mid-stream cancel.",
+        "Crypto from Binance and other symbols from Yahoo Finance, cached for 60 seconds."
+      ],
+      "links": [{ "label": "Code", "href": "https://github.com/ellometa/HAL-trader" }]
+    },
+    {
+      "name": "Ankusha / Warden",
+      "summary": "A deterministic gate between an AI agent and the actions it proposes.",
+      "stack": ["Python", "FastAPI", "SQLite", "TypeScript", "Next.js"],
+      "context": "Smart India Hackathon 2026",
+      "points": [
+        "Non-LLM verifier that checks AI-agent payments against a user-signed mandate (6 checks, 32 tests).",
+        "ECDSA P-256 signing, and concurrent overspend blocked and race-tested on 8 threads.",
+        "Carried into Warden, which gates a restocking agent's proposals (43 tests)."
+      ],
+      "links": []
+    },
+    {
+      "name": "Resona",
+      "summary": "Wallet-bound event tickets with sound-based check-in.",
+      "stack": ["React", "TypeScript", "Arkiv", "World ID", "ENS"],
+      "context": "ETHGlobal Mumbai 2026",
+      "points": [
+        "I wrote most of the React frontend of a 20+ screen app.",
+        "Events hub, buy flow, receipts and public profiles, with separate attendee and organiser journeys.",
+        "Live mic waveform at check-in; publishing an event needs an organiser wallet signature."
+      ],
+      "links": [{ "label": "Code", "href": "https://github.com/ShauryaKesarwani/Resona" }]
+    },
+    {
+      "name": "TLEvision",
+      "summary": "Progress tracker for a mentored competitive-programming cohort.",
+      "stack": ["Next.js", "PostgreSQL", "Drizzle", "Tailwind CSS"],
+      "context": "CSI-KJSSE, 2026",
+      "points": [
+        "Tracks 20+ juniors across Codeforces, LeetCode and AtCoder.",
+        "Leaderboards, assigned problem sets, timed contests, mentor notes and a blog on a 12-table schema."
+      ],
+      "links": [{ "label": "Live", "href": "https://tlevision.vercel.app" }]
+    },
+    {
+      "name": "7 Weeks of CP",
+      "summary": "A 7-topic competitive programming workshop and its website.",
+      "stack": ["Next.js", "TypeScript"],
+      "context": "CSI-KJSSE, 2026",
+      "points": [
+        "Conducted for 100+ students, with a session and a discussion each week.",
+        "Built the site: week pages with recordings, slides, practice problems and rabbit hole sheets."
+      ],
+      "links": [{ "label": "Live", "href": "https://7weekscp.csi-kjsce.org" }]
+    },
+    {
+      "name": "Evolis",
+      "summary": "Milestone-gated crowdfunding on BNB Chain.",
+      "stack": ["Solidity", "Foundry", "Next.js", "Wagmi", "Hono", "SQLite"],
+      "context": "BNB Hack Bangalore 2026",
+      "points": [
+        "I built the frontend and backend integration.",
+        "5-step deploy wizard, wallet connection and SQLite-backed campaign data."
+      ],
+      "links": [{ "label": "Code", "href": "https://github.com/ShauryaKesarwani/Evolis" }]
+    },
+    {
+      "name": "Nether",
+      "summary": "Turns a code repository into a graph you can explore.",
+      "stack": ["Python", "GitHub API", "NetworkX"],
+      "context": "SPIT Hackathon 2026",
+      "points": [
+        "I built the pipeline from GitHub repositories to a NetworkX code graph and an Obsidian vault.",
+        "CLI for remote and local-folder ingestion with benchmarking, tested on the FastAPI repository."
+      ],
+      "links": []
+    },
+    {
+      "name": "Stake&Steal",
+      "summary": "An on-chain take on Split or Steal with verified players.",
+      "stack": ["Solidity", "Hardhat", "Pyth Entropy", "p5.js"],
+      "context": "ETHGlobal Delhi 2025",
+      "points": [
+        "My part: a Pyth Entropy seed contract with deploy and test scripts.",
+        "Generative art in p5.js and wallet connection for the seed app."
+      ],
+      "links": [{ "label": "Code", "href": "https://github.com/ShauryaKesarwani/ethglobal-proj" }]
+    },
+    {
+      "name": "CivilSetu",
+      "summary": "A mobile app for reporting civic issues.",
+      "stack": ["React Native", "Expo"],
+      "context": "Smart India Hackathon 2025",
+      "points": [
+        "Built screens for the user and worker apps, including new reports and report details."
+      ],
+      "links": []
+    },
+    {
+      "name": "Brownian",
+      "summary": "Physics and mathematics simulations.",
+      "stack": ["Julia", "Python", "JavaScript"],
+      "context": "Solo, 2025 to present",
+      "points": [
+        "3D Taylor–Green vortex (Re = 100,000) in Julia with WaterLily.jl, rendered with GLMakie.",
+        "Plinko simulator in Matter.js that overlays observed outcomes on the binomial distribution."
+      ],
+      "links": [{ "label": "Code", "href": "https://github.com/ellometa/brownian" }]
+    }
+  ],
+  "experience": [
+    {
+      "title": "App Developer, Team Lead (Backend)",
+      "org": "Software Development Cell, KJSSE",
+      "period": "May 2026 – Present",
+      "stack": "Flutter, Go (Gin), Python (FastAPI), PostgreSQL",
+      "points": []
+    },
+    {
+      "title": "Joint Tech Head",
+      "org": "CSI-KJSSE",
+      "period": "Jul 2025 – Present",
+      "points": [
+        "Conducted 7 Weeks of CP for 100+ students and built TLEvision for 20+ juniors.",
+        "Spoke on data structures and algorithms to 400+ students.",
+        "Authored an offline inter-college CP contest for 50 participants."
+      ]
+    },
+    {
+      "title": "Tech Team",
+      "org": "CodeCell-KJSSE",
+      "period": "Nov 2024 – Apr 2025",
+      "points": [
+        "Ran a C++ workshop for 100+ first-years.",
+        "Authored 2 contest and 30+ other CP problems; invigilated events."
+      ]
+    },
+    {
+      "title": "LaTeX Proofreader",
+      "org": "Maths Unplugged",
+      "period": "Dec 2023 – Feb 2024",
+      "points": [
+        "Maintained a LaTeX repository of JEE Mains maths past questions for a free resource used by 200k+ students."
+      ]
+    }
+  ],
+  "skills": {
+    "Languages": "C++, C, Python, TypeScript, JavaScript, Go, Julia, Dart, SQL, Solidity",
+    "Frontend & Mobile": "React, Next.js, Expo, Flutter, Vite, Tailwind CSS, D3.js, Chrome Extensions",
+    "Backend & Data": "Express.js, Gin, FastAPI, Hono, Drizzle, PostgreSQL, Supabase, SQLite, MongoDB",
+    "AI & Scientific": "Gemini API, Ollama, scikit-learn, OpenCV, MediaPipe, NumPy, pandas, Manim",
+    "Web3": "Foundry, Hardhat, OpenZeppelin, ethers.js, viem, wagmi, World ID, ENS, Arkiv",
+    "Tools": "Git, Linux, GitHub Actions, Vercel, pytest, OpenGL"
+  },
+  "achievements": [
+    { "tag": "1333", "text": "Codeforces rating" },
+    { "tag": "4th", "text": "SPIT CodeFest, competitive programming" },
+    { "tag": "2nd", "text": "CodeSpree, first-year division" },
+    { "tag": "AIR 55", "text": "Technothlon by IIT Guwahati, State Rank 2" }
+  ],
+  "education": [
+    {
+      "what": "B.Tech in Computer Engineering",
+      "where": "K.J. Somaiya School of Engineering, Somaiya Vidyavihar University",
+      "result": "CGPA 8.53/10, 2024 – 2028"
+    },
+    { "what": "CBSE Class 12 (PCMB)", "where": "St. Wilfred's College, Panvel", "result": "91%" },
+    { "what": "ICSE Class 10", "where": "Ryan International School, Nerul", "result": "93.2%" }
+  ]
+}
