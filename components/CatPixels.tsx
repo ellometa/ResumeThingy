@@ -9,7 +9,7 @@ import { COATS, POSES } from "./catSprites"
 const SPACING = 3.8 // css px between dots
 const STRIDE = 7 // floats per drawn dot: x, y, size, square, r, g, b
 // ice blue mode: how bright each sprite colour is
-const LEVEL: Record<string, number> = { b: 0.72, s: 0.5, l: 1, i: 0.92, h: 0.8, j: 1 }
+const LEVEL: Record<string, number> = { b: 0.72, s: 0.5, l: 1, i: 0.92, c: 0.9, m: 0.9 }
 
 const VERT = `
 attribute vec2 pos;
@@ -275,13 +275,14 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         const d = dots[i]
         const c = d.cat
         const dotSize = d.mask < 0.06 ? 0
-          : colour === "real" || native ? step * 1.24 * d.mask * (0.72 + 0.28 * d.tone)
+          : colour === "real" || native ? step * 1.5 * d.mask * (0.85 + 0.15 * d.tone)
           : step * 1.4 * Math.sqrt(d.tone) * d.mask
         let r: number, g: number, b: number
         if (colour === "real" || native) {
-          r = d.rgb[0] * 1.2
-          g = d.rgb[1] * 1.2
-          b = d.rgb[2] * 1.2
+          // lift the mid-tones so the dots read as bright as the photo they came from
+          r = d.rgb[0] ** 0.7 * 1.3
+          g = d.rgb[1] ** 0.7 * 1.3
+          b = d.rgb[2] ** 0.7 * 1.3
         } else {
           const glow = 0.42 + 0.58 * d.tone
           const white = Math.max(0, d.tone - 0.7) * 2.2
@@ -297,10 +298,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         if (c && c.awake > 0.001 && d.code === ".") {
           // dots outside the cat's outline stay put and dim, so the big picture carries on behind it
           const t = ramp(d.delay, d.delay + 0.65, c.awake)
-          size *= 1 - 0.3 * t
-          r *= 1 - 0.22 * t
-          g *= 1 - 0.22 * t
-          b *= 1 - 0.22 * t
+          // the clearing is round-cornered, so cats sit on a soft patch of sky rather than a hard square
+          const edge = 0.7 * ramp(0.38, 0.5, Math.max(Math.abs(d.x - c.x), Math.abs(d.y - c.y)) / (k * step))
+          size *= 1 - t * (1 - edge)
         } else if (c && c.awake > 0.001) {
           const t = ramp(d.delay, d.delay + 0.65, c.awake)
           const swirl = Math.sin(t * Math.PI) * (d.delay - 0.17) * 40
@@ -314,9 +314,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             const code = d.code
             let paint: number[]
             if (colour === "coats") paint = coat[code]
-            else if (code === "k" || code === "m") paint = [0.04, 0.05, 0.11]
-            else if (code === "e" || code === "w") paint = [0.9, 0.97, 1]
-            else if (colour === "real") paint = c.rgb.map((v) => (v * 0.9 + 0.16) * LEVEL[code] * 1.4)
+            else if (code === "k" || code === "e") paint = [0.04, 0.05, 0.11]
+            else if (code === "y") paint = [1, 1, 1]
+            else if (colour === "real") paint = c.rgb.map((v) => (v ** 0.55 * 1.4 + 0.1) * LEVEL[code] * 1.25)
             else {
               const level = LEVEL[code] * (0.68 + 0.45 * c.tone)
               const white = Math.max(0, LEVEL[code] - 0.8) * 2.2
