@@ -167,9 +167,12 @@ html.liquid, html.liquid * { cursor: none !important; }
 .tester-body { border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; max-width: 300px; max-height: calc(100svh - 160px); overflow-y: auto; }
 .tester fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 5px; }
 .tester legend { color: var(--muted); margin-bottom: 5px; }
-.tester label { position: relative; cursor: pointer; }
-.tester input { position: absolute; opacity: 0; }
-.tester label span { display: block; border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; }
+.tester fieldset label { position: relative; cursor: pointer; }
+.tester fieldset input { position: absolute; opacity: 0; }
+.tester fieldset label span { display: block; border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; }
+.tester-slider { display: grid; gap: 3px; }
+.tester-slider span { color: var(--muted); }
+.tester-slider input { width: 260px; max-width: 100%; accent-color: var(--accent); cursor: pointer; }
 .tester input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .tester input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 
