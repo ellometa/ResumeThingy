@@ -9,7 +9,7 @@ import { COATS, POSES } from "./catSprites"
 const SPACING = 3.8 // css px between dots
 const STRIDE = 7 // floats per drawn dot: x, y, size, square, r, g, b
 // ice blue mode: how bright each sprite colour is
-const LEVEL: Record<string, number> = { b: 0.72, s: 0.5, l: 1, i: 0.92, c: 0.9, m: 0.9 }
+const LEVEL: Record<string, number> = { b: 0.72, s: 0.5, l: 1, i: 0.92, m: 0.9 }
 
 const VERT = `
 attribute vec2 pos;
@@ -125,7 +125,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           const line = Math.floor(cj / k)
           const sprite = POSES[(column + line * 2) % POSES.length]
           const n = sprite.length
-          const side = k * step * 0.98
+          const side = k * step * 1.12
           const cat: Cat = {
             x: (members[0].x + members[members.length - 1].x) / 2,
             y: (members[0].y + members[members.length - 1].y) / 2,
@@ -317,8 +317,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             const code = d.code
             let paint: number[]
             if (colour === "coats") paint = coat[code]
-            else if (code === "k" || code === "e") paint = [0.04, 0.05, 0.11]
-            else if (code === "y") paint = [1, 1, 1]
+            else if (code === "k") paint = [0.04, 0.05, 0.11]
+            else if (code === "e" || code === "w") paint = [0.9, 0.97, 1]
             else if (colour === "real") paint = c.rgb.map((v) => (v ** 0.55 * 1.4 + 0.1) * LEVEL[code] * 1.25)
             else {
               const level = LEVEL[code] * (0.68 + 0.45 * c.tone)
