@@ -135,7 +135,7 @@ export default function Site({ variant }: { variant: Variant }) {
           {variant === "terminal" ? (
             <Terminal />
           ) : (
-            <CatPixels src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="hero-cat" focus={[0.48, 0.5]} />
+            <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native />
           )}
           {variant !== "showcase" && (
             <ul className="standings">

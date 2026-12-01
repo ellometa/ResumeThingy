@@ -34,3 +34,6 @@ Rate each from 1 to 5.
 ## Credits
 
 Photos by AdinaVoicu (`tabby.jpg`) and Aquinassixthway (`siamese.jpg`), both CC0 from Wikimedia Commons.
+
+## Rainbow cat
+The hero photo is a cat lit by rainbow stage lights (`public/cats/rainbow.jpg`, supplied by the site owner). It keeps its own colours at rest (`native` prop on `CatPixels`); the pixel-cat colour switch still applies to the cats that form near the cursor. The navy and ice-blue palette was left as is, since the photo's blues and violets already sit in it.
