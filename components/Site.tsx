@@ -1,7 +1,6 @@
 import Link from "next/link"
 import data from "@/data/resume.json"
-import Cat from "./Cat"
-import Halftone from "./Halftone"
+import PhotoCat from "./PhotoCat"
 import Terminal from "./Terminal"
 
 export const variants = ["contest", "terminal", "showcase"] as const
@@ -10,6 +9,26 @@ export type Variant = (typeof variants)[number]
 const letter = (i: number) => String.fromCharCode(65 + i)
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
+
+function Shot({ p }: { p: Project }) {
+  return (
+    <figure className={p.image.height > p.image.width ? "shot tall" : "shot"}>
+      <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />
+    </figure>
+  )
+}
+
+function SleepingCat() {
+  return (
+    <svg className="sleeper" viewBox="0 0 120 66" aria-hidden="true">
+      <path className="fur" d="M14 60C6 44 18 22 46 22c10 0 18 3 24 8l4-18 12 11c4-1 8-1 12 0l12-11 2 22c5 7 6 17 0 26z" />
+      <path className="line" d="M78 42q5 5 10 0M98 42q5 5 10 0M91 50q3 3 6 0" />
+      <path className="tail" d="M20 58c14 8 40 4 46-6" />
+      <text x="40" y="16">z</text>
+      <text x="52" y="8">z</text>
+    </svg>
+  )
+}
 
 function Details({ p }: { p: Project }) {
   return (
@@ -51,6 +70,7 @@ function Table() {
             <span className="where">{p.context}</span>
           </summary>
           <div className="body">
+            <Shot p={p} />
             <Details p={p} />
           </div>
         </details>
@@ -69,10 +89,9 @@ function Cards() {
             <p className="where">{p.context}</p>
             <h3>{p.name}</h3>
             <p className="card-summary">{p.summary}</p>
-          </div>
-          <div>
             <Details p={p} />
           </div>
+          <Shot p={p} />
         </li>
       ))}
     </ol>
@@ -92,8 +111,6 @@ function Contact() {
 }
 
 export default function Site({ variant }: { variant: Variant }) {
-  const dots = variant !== "contest"
-  const heading = dots ? "dot" : undefined
 
   return (
     <div className={`v-${variant}`}>
@@ -109,14 +126,18 @@ export default function Site({ variant }: { variant: Variant }) {
 
       <main id="top">
         <section className="hero">
-          <Halftone src="/cats/tabby.jpg" className="hero-photo" focus={[0.48, 0.5]} />
+          <span className="crescent" aria-hidden="true" />
           <div className="hero-text">
-            <h1 className={dots ? "dot name" : "name"}>{data.name}</h1>
+            <h1 className="name">{data.name}</h1>
             <p className="tagline">{data.tagline}</p>
             {variant !== "terminal" && <p>{data.intro}</p>}
             <Contact />
           </div>
-          {variant === "terminal" ? <Terminal /> : <Cat mode="sit" className="hero-cat" />}
+          {variant === "terminal" ? (
+            <Terminal />
+          ) : (
+            <PhotoCat src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="moon-cat" focus={[0.48, 0.5]} />
+          )}
           {variant !== "showcase" && (
             <ul className="standings">
               {data.achievements.map((a) => (
@@ -129,10 +150,13 @@ export default function Site({ variant }: { variant: Variant }) {
           )}
         </section>
 
-        {variant === "terminal" && <Cat mode="sit" className="side-cat" />}
+        {variant === "terminal" && (
+          <PhotoCat src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="side-cat" focus={[0.48, 0.5]} />
+        )}
 
         <section id="work">
-          <h2 className={heading}>{variant === "showcase" ? "Selected work" : "Problemset"}</h2>
+          <SleepingCat />
+          <h2>{variant === "showcase" ? "Selected work" : "Problemset"}</h2>
           {variant === "showcase" ? (
             <Cards />
           ) : (
@@ -145,7 +169,7 @@ export default function Site({ variant }: { variant: Variant }) {
 
         {variant === "showcase" && (
           <section>
-            <h2 className="dot">Standings</h2>
+            <h2>Standings</h2>
             <ul className="standings">
               {data.achievements.map((a) => (
                 <li key={a.text}>
@@ -158,7 +182,7 @@ export default function Site({ variant }: { variant: Variant }) {
         )}
 
         <section id="experience">
-          <h2 className={heading}>Experience</h2>
+          <h2>Experience</h2>
           {data.experience.map((e) => (
             <article key={e.org} className="entry">
               <p className="when">{e.period}</p>
@@ -173,7 +197,7 @@ export default function Site({ variant }: { variant: Variant }) {
         </section>
 
         <section id="skills">
-          <h2 className={heading}>Skills</h2>
+          <h2>Skills</h2>
           <dl>
             {Object.entries(data.skills).map(([k, v]) => (
               <div key={k} className="entry">
@@ -185,7 +209,7 @@ export default function Site({ variant }: { variant: Variant }) {
         </section>
 
         <section>
-          <h2 className={heading}>Education</h2>
+          <h2>Education</h2>
           {data.education.map((e) => (
             <article key={e.what} className="entry">
               <p className="when">{e.result}</p>
@@ -198,16 +222,16 @@ export default function Site({ variant }: { variant: Variant }) {
         </section>
 
         <footer className="end">
-          <Halftone src="/cats/siamese.jpg" className="end-photo" focus={[0.55, 0.38]} />
+          <PhotoCat src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.35]} />
           <div>
-            <h2 className={heading}>Say hello</h2>
+            <h2>Say hello</h2>
             <Contact />
-            <p className="credits">Cat model by Quaternius; photos by AdinaVoicu and Aquinassixthway (all CC0).</p>
+            <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Hover a cat to see it in dots.</p>
           </div>
         </footer>
       </main>
 
-      <Cat key={variant} mode="walk" className="walker" />
+      <div className="sky" aria-hidden="true" />
 
       <nav className="switch" aria-label="Design version">
         {variants.map((v) => (

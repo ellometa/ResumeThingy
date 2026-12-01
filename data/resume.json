@@ -5,123 +5,276 @@
   "location": "Navi Mumbai, IN",
   "email": "aayush.yadav1@somaiya.edu",
   "links": [
-    { "label": "GitHub", "href": "https://github.com/ellometa" },
-    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/aayush-meta/" },
-    { "label": "Codeforces", "href": "https://codeforces.com/profile/aayush.yadav" }
+    {
+      "label": "GitHub",
+      "href": "https://github.com/ellometa"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/aayush-meta/"
+    },
+    {
+      "label": "Codeforces",
+      "href": "https://codeforces.com/profile/aayush.yadav"
+    }
   ],
   "resume": "/Aayush_Yadav_Resume.pdf",
   "projects": [
     {
       "name": "HAL",
       "summary": "A chart copilot that reads market structure and answers in plain language.",
-      "stack": ["Python", "FastAPI", "pandas", "Gemini API", "JavaScript"],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "pandas",
+        "Gemini API",
+        "JavaScript"
+      ],
       "context": "Solo, 2026",
       "points": [
         "4 deterministic market-structure detectors with 33 tests; Gemini answers stream over SSE.",
         "Chrome extension on TradingView with per-chart chat history and mid-stream cancel.",
         "Crypto from Binance and other symbols from Yahoo Finance, cached for 60 seconds."
       ],
-      "links": [{ "label": "Code", "href": "https://github.com/ellometa/HAL-trader" }]
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/ellometa/HAL-trader"
+        }
+      ],
+      "image": {
+        "src": "/work/hal.jpg",
+        "width": 414,
+        "height": 800,
+        "alt": "HAL's chat panel with a question about order blocks typed in"
+      }
     },
     {
       "name": "Ankusha / Warden",
       "summary": "A deterministic gate between an AI agent and the actions it proposes.",
-      "stack": ["Python", "FastAPI", "SQLite", "TypeScript", "Next.js"],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "SQLite",
+        "TypeScript",
+        "Next.js"
+      ],
       "context": "Smart India Hackathon 2026",
       "points": [
         "Non-LLM verifier that checks AI-agent payments against a user-signed mandate (6 checks, 32 tests).",
         "ECDSA P-256 signing, and concurrent overspend blocked and race-tested on 8 threads.",
         "Carried into Warden, which gates a restocking agent's proposals (43 tests)."
       ],
-      "links": []
+      "links": [],
+      "image": {
+        "src": "/work/ankusha-warden.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "Warden landing page: the agent proposes, the Warden decides"
+      }
     },
     {
       "name": "Resona",
       "summary": "Wallet-bound event tickets with sound-based check-in.",
-      "stack": ["React", "TypeScript", "Arkiv", "World ID", "ENS"],
+      "stack": [
+        "React",
+        "TypeScript",
+        "Arkiv",
+        "World ID",
+        "ENS"
+      ],
       "context": "ETHGlobal Mumbai 2026",
       "points": [
         "I wrote most of the React frontend of a 20+ screen app.",
         "Events hub, buy flow, receipts and public profiles, with separate attendee and organiser journeys.",
         "Live mic waveform at check-in; publishing an event needs an organiser wallet signature."
       ],
-      "links": [{ "label": "Code", "href": "https://github.com/ShauryaKesarwani/Resona" }]
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/ShauryaKesarwani/Resona"
+        }
+      ],
+      "image": {
+        "src": "/work/resona.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "Resona landing page: your ticket works at the door, nowhere else"
+      }
     },
     {
       "name": "TLEvision",
       "summary": "Progress tracker for a mentored competitive-programming cohort.",
-      "stack": ["Next.js", "PostgreSQL", "Drizzle", "Tailwind CSS"],
+      "stack": [
+        "Next.js",
+        "PostgreSQL",
+        "Drizzle",
+        "Tailwind CSS"
+      ],
       "context": "CSI-KJSSE, 2026",
       "points": [
         "Tracks 20+ juniors across Codeforces, LeetCode and AtCoder.",
         "Leaderboards, assigned problem sets, timed contests, mentor notes and a blog on a 12-table schema."
       ],
-      "links": [{ "label": "Live", "href": "https://tlevision.vercel.app" }]
+      "links": [
+        {
+          "label": "Live",
+          "href": "https://tlevision.vercel.app"
+        }
+      ],
+      "image": {
+        "src": "/work/tlevision.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "TLEvision leaderboard, with students' names blurred"
+      }
     },
     {
       "name": "7 Weeks of CP",
       "summary": "A 7-topic competitive programming workshop and its website.",
-      "stack": ["Next.js", "TypeScript"],
+      "stack": [
+        "Next.js",
+        "TypeScript"
+      ],
       "context": "CSI-KJSSE, 2026",
       "points": [
         "Conducted for 100+ students, with a session and a discussion each week.",
         "Built the site: week pages with recordings, slides, practice problems and rabbit hole sheets."
       ],
-      "links": [{ "label": "Live", "href": "https://7weekscp.csi-kjsce.org" }]
+      "links": [
+        {
+          "label": "Live",
+          "href": "https://7weekscp.csi-kjsce.org"
+        }
+      ],
+      "image": {
+        "src": "/work/7-weeks-of-cp.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "7 Weeks of CP home page with a progress tracker"
+      }
     },
     {
       "name": "Evolis",
       "summary": "Milestone-gated crowdfunding on BNB Chain.",
-      "stack": ["Solidity", "Foundry", "Next.js", "Wagmi", "Hono", "SQLite"],
+      "stack": [
+        "Solidity",
+        "Foundry",
+        "Next.js",
+        "Wagmi",
+        "Hono",
+        "SQLite"
+      ],
       "context": "BNB Hack Bangalore 2026",
       "points": [
         "I built the frontend and backend integration.",
         "5-step deploy wizard, wallet connection and SQLite-backed campaign data."
       ],
-      "links": [{ "label": "Code", "href": "https://github.com/ShauryaKesarwani/Evolis" }]
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/ShauryaKesarwani/Evolis"
+        }
+      ],
+      "image": {
+        "src": "/work/evolis.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "Evolis landing page showing a milestone escrow card"
+      }
     },
     {
       "name": "Nether",
       "summary": "Turns a code repository into a graph you can explore.",
-      "stack": ["Python", "GitHub API", "NetworkX"],
+      "stack": [
+        "Python",
+        "GitHub API",
+        "NetworkX"
+      ],
       "context": "SPIT Hackathon 2026",
       "points": [
         "I built the pipeline from GitHub repositories to a NetworkX code graph and an Obsidian vault.",
         "CLI for remote and local-folder ingestion with benchmarking, tested on the FastAPI repository."
       ],
-      "links": []
+      "links": [],
+      "image": {
+        "src": "/work/nether.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "Code graph drawn from Nether's output for the MarkupSafe repository"
+      }
     },
     {
       "name": "Stake&Steal",
       "summary": "An on-chain take on Split or Steal with verified players.",
-      "stack": ["Solidity", "Hardhat", "Pyth Entropy", "p5.js"],
+      "stack": [
+        "Solidity",
+        "Hardhat",
+        "Pyth Entropy",
+        "p5.js"
+      ],
       "context": "ETHGlobal Delhi 2025",
       "points": [
         "My part: a Pyth Entropy seed contract with deploy and test scripts.",
         "Generative art in p5.js and wallet connection for the seed app."
       ],
-      "links": [{ "label": "Code", "href": "https://github.com/ShauryaKesarwani/ethglobal-proj" }]
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/ShauryaKesarwani/ethglobal-proj"
+        }
+      ],
+      "image": {
+        "src": "/work/stake-steal.jpg",
+        "width": 800,
+        "height": 800,
+        "alt": "Four generative flower patterns from the seed app sketch"
+      }
     },
     {
       "name": "CivilSetu",
       "summary": "A mobile app for reporting civic issues.",
-      "stack": ["React Native", "Expo"],
+      "stack": [
+        "React Native",
+        "Expo"
+      ],
       "context": "Smart India Hackathon 2025",
       "points": [
         "Built screens for the user and worker apps, including new reports and report details."
       ],
-      "links": []
+      "links": [],
+      "image": {
+        "src": "/work/civilsetu.jpg",
+        "width": 420,
+        "height": 860,
+        "alt": "CivilSetu home screen listing civic reports (sample data)"
+      }
     },
     {
       "name": "Brownian",
       "summary": "Physics and mathematics simulations.",
-      "stack": ["Julia", "Python", "JavaScript"],
+      "stack": [
+        "Julia",
+        "Python",
+        "JavaScript"
+      ],
       "context": "Solo, 2025 to present",
       "points": [
         "3D Taylor–Green vortex (Re = 100,000) in Julia with WaterLily.jl, rendered with GLMakie.",
         "Plinko simulator in Matter.js that overlays observed outcomes on the binomial distribution."
       ],
-      "links": [{ "label": "Code", "href": "https://github.com/ellometa/brownian" }]
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/ellometa/brownian"
+        }
+      ],
+      "image": {
+        "src": "/work/brownian.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "Plinko simulator comparing ball drops with the binomial distribution"
+      }
     }
   ],
   "experience": [
@@ -169,10 +322,22 @@
     "Tools": "Git, Linux, GitHub Actions, Vercel, pytest, OpenGL"
   },
   "achievements": [
-    { "tag": "1333", "text": "Codeforces rating" },
-    { "tag": "4th", "text": "SPIT CodeFest, competitive programming" },
-    { "tag": "2nd", "text": "CodeSpree, first-year division" },
-    { "tag": "AIR 55", "text": "Technothlon by IIT Guwahati, State Rank 2" }
+    {
+      "tag": "1333",
+      "text": "Codeforces rating"
+    },
+    {
+      "tag": "4th",
+      "text": "SPIT CodeFest, competitive programming"
+    },
+    {
+      "tag": "2nd",
+      "text": "CodeSpree, first-year division"
+    },
+    {
+      "tag": "AIR 55",
+      "text": "Technothlon by IIT Guwahati, State Rank 2"
+    }
   ],
   "education": [
     {
@@ -180,7 +345,15 @@
       "where": "K.J. Somaiya School of Engineering, Somaiya Vidyavihar University",
       "result": "CGPA 8.53/10, 2024 – 2028"
     },
-    { "what": "CBSE Class 12 (PCMB)", "where": "St. Wilfred's College, Panvel", "result": "91%" },
-    { "what": "ICSE Class 10", "where": "Ryan International School, Nerul", "result": "93.2%" }
+    {
+      "what": "CBSE Class 12 (PCMB)",
+      "where": "St. Wilfred's College, Panvel",
+      "result": "91%"
+    },
+    {
+      "what": "ICSE Class 10",
+      "where": "Ryan International School, Nerul",
+      "result": "93.2%"
+    }
   ]
 }

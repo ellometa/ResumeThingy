@@ -6,11 +6,13 @@ Three versions of the portfolio, compared over one week from 1 December 2026. Th
 
 | Path | Hero | Projects | Headings |
 |---|---|---|---|
-| `/contest` | Plain name, standings tiles, 3D cat | Problemset table | Monospace |
-| `/terminal` | Dot-matrix name, working terminal | Problemset table | Dot-matrix |
-| `/showcase` (also `/`) | Dot-matrix name, large halftone photo, 3D cat | Stacking cards | Dot-matrix |
+| `/contest` | Name, round cat photo, standings tiles | Problemset table | Rounded |
+| `/terminal` | Name, working terminal, small cat photo | Problemset table | Rounded |
+| `/showcase` (also `/`) | Name, round cat photo | Stacking cards with screenshots | Rounded |
 
-Shared by all three: dark blue theme (`--bg`, `--ink`, `--accent` in `app/globals.css`), halftone cat photos, a halftone 3D cat that walks as the page scrolls, and the liquid cursor. The switcher in the bottom right moves between versions.
+Shared by all three: a cozy night-sky look in dark blue (`--bg`, `--ink`, `--accent` in `app/globals.css`), colour cat photos that turn into halftone dots on hover, a sleeping cat, project screenshots and the liquid cursor. The switcher in the bottom right moves between versions.
+
+Screenshots live in `public/work/`. Students' names are blurred in the TLEvision image; the Nether image is a drawing of the pipeline's own output.
 
 ## Notes
 
@@ -27,4 +29,4 @@ Rate each from 1 to 5.
 
 ## Credits
 
-Cat model from Animal Pack Vol.2 by Quaternius (CC0, opengameart.org). Photos by AdinaVoicu (`tabby.jpg`) and Aquinassixthway (`siamese.jpg`), both CC0 from Wikimedia Commons.
+Photos by AdinaVoicu (`tabby.jpg`) and Aquinassixthway (`siamese.jpg`), both CC0 from Wikimedia Commons.

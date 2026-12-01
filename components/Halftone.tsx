@@ -22,7 +22,7 @@ void main() {
   vec3 c = texture2D(img, vec2(uv.x, 1.0 - uv.y)).rgb;
   float l = smoothstep(0.08, 0.95, dot(c, vec3(0.299, 0.587, 0.114)));
   // keep the subject, fade the background
-  l *= 1.0 - smoothstep(0.28, 0.62, distance(uv, focus));
+  l *= 1.0 - smoothstep(0.4, 0.8, distance(uv, focus));
   float near = 1.0 - smoothstep(0.0, cell * 16.0, distance(centre, mouse));
   float r = cell * 0.62 * sqrt(l) * (1.0 + 0.45 * near);
   float d = distance(gl_FragCoord.xy, centre);
