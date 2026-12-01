@@ -1,12 +1,6 @@
-import Link from "next/link"
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
-import Terminal from "./Terminal"
 
-export const variants = ["contest", "terminal", "showcase"] as const
-export type Variant = (typeof variants)[number]
-
-const letter = (i: number) => String.fromCharCode(65 + i)
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
 
@@ -52,33 +46,6 @@ function Details({ p }: { p: Project }) {
   )
 }
 
-function Table() {
-  return (
-    <div className="table">
-      <div className="row head" aria-hidden="true">
-        <span>#</span><span>Project</span><span>Stack</span><span>Where</span>
-      </div>
-      {data.projects.map((p, i) => (
-        <details key={p.name} open={i === 0}>
-          <summary className="row">
-            <span className="id">{letter(i)}</span>
-            <span>
-              <strong>{p.name}</strong>
-              <small>{p.summary}</small>
-            </span>
-            <span className="stack">{p.stack.slice(0, 3).join(", ")}</span>
-            <span className="where">{p.context}</span>
-          </summary>
-          <div className="body">
-            <Shot p={p} />
-            <Details p={p} />
-          </div>
-        </details>
-      ))}
-    </div>
-  )
-}
-
 function Cards() {
   return (
     <ol className="cards">
@@ -110,10 +77,9 @@ function Contact() {
   )
 }
 
-export default function Site({ variant }: { variant: Variant }) {
-
+export default function Site() {
   return (
-    <div className={`v-${variant}`}>
+    <div>
       <header className="bar">
         <a href="#top" className="prompt">aayush@portfolio</a>
         <nav aria-label="Sections">
@@ -129,56 +95,29 @@ export default function Site({ variant }: { variant: Variant }) {
           <div className="hero-text">
             <h1 className="name">{data.name}</h1>
             <p className="tagline">{data.tagline}</p>
-            {variant !== "terminal" && <p>{data.intro}</p>}
+            <p>{data.intro}</p>
             <Contact />
           </div>
-          {variant === "terminal" ? (
-            <Terminal />
-          ) : (
-            <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native />
-          )}
-          {variant !== "showcase" && (
-            <ul className="standings">
-              {data.achievements.map((a) => (
-                <li key={a.text}>
-                  <b>{a.tag}</b>
-                  <span>{a.text}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native />
         </section>
-
-        {variant === "terminal" && (
-          <CatPixels src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="side-cat" focus={[0.48, 0.5]} />
-        )}
 
         <section id="work">
           <SleepingCat />
-          <h2>{variant === "showcase" ? "Selected work" : "Problemset"}</h2>
-          {variant === "showcase" ? (
-            <Cards />
-          ) : (
-            <>
-              <p className="hint">{data.projects.length} projects. Open a row for details.</p>
-              <Table />
-            </>
-          )}
+          <h2>Selected work</h2>
+          <Cards />
         </section>
 
-        {variant === "showcase" && (
-          <section>
-            <h2>Standings</h2>
-            <ul className="standings">
-              {data.achievements.map((a) => (
-                <li key={a.text}>
-                  <b className="dot">{a.tag}</b>
-                  <span>{a.text}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <section>
+          <h2>Standings</h2>
+          <ul className="standings">
+            {data.achievements.map((a) => (
+              <li key={a.text}>
+                <b className="dot">{a.tag}</b>
+                <span>{a.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section id="experience">
           <h2>Experience</h2>
@@ -231,12 +170,6 @@ export default function Site({ variant }: { variant: Variant }) {
       </main>
 
       <div className="sky" aria-hidden="true" />
-
-      <nav className="switch" aria-label="Design version">
-        {variants.map((v) => (
-          <Link key={v} href={`/${v}`} aria-current={v === variant ? "page" : undefined}>{v}</Link>
-        ))}
-      </nav>
     </div>
   )
 }
