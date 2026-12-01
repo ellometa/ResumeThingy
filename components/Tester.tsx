@@ -9,11 +9,11 @@ const GROUPS = [
 ] as const
 
 const SLIDERS = [
-  { key: "cluster", label: "Cat size", min: 20, max: 40, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
+  { key: "cluster", label: "Cat size", min: 24, max: 72, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "34", reach: "140" }
+const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "44", reach: "210" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {

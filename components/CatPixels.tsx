@@ -107,7 +107,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     /** Cuts the dots into k x k patches and gives every dot its place in that patch's cat. */
     const group = () => {
-      k = setting("cluster", 34)
+      k = setting("cluster", 44)
       cats = []
       for (const d of dots) (d.cat = null), (d.lead = false)
       for (let cj = Math.floor((rows % k) / 2); cj + k <= rows; cj += k) {
@@ -239,7 +239,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const py = pointer.y - rect.top
       const mode = root.dataset.cats || "morph"
       const colour = root.dataset.colour || "coats"
-      const reach = setting("reach", 140)
+      const reach = setting("reach", 210)
       let busy = false
       const over = px > -pad && py > -pad && px < canvas.clientWidth && py < canvas.clientHeight
       const spotGoal = !calm && over ? 1 : 0
@@ -358,7 +358,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       wake()
     }
     const tuned = () => {
-      if (dots.length && setting("cluster", 34) !== k) group()
+      if (dots.length && setting("cluster", 44) !== k) group()
       wake()
     }
 
