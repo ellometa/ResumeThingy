@@ -148,6 +148,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     let firstLead = 0
     let uploaded = ""
     let frame = 0
+    let last = 0
+    let visible = true
     let spot = 0 // 0 → 1 while the pointer is over the picture
     let pointer = { x: -1e5, y: -1e5 }
     const image = new Image()
@@ -339,6 +341,10 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     const draw = (time: number) => {
       frame = 0
+      // offscreen canvases do nothing, and 120 Hz screens are held to 60 draws a second
+      if (!visible) return
+      if (time - last < 15) return wake()
+      last = time
       const rect = canvas.getBoundingClientRect()
       const px = pointer.x - rect.left
       const py = pointer.y - rect.top
@@ -402,6 +408,11 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       // the loop sleeps once every dot is home, so a still page costs nothing
       if (busy) wake()
     }
+    const seen = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible) wake()
+    }, { rootMargin: "200px" })
+    seen.observe(holder)
     const wake = () => (frame ||= requestAnimationFrame(draw))
 
     const move = (e: PointerEvent) => {
@@ -438,6 +449,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     return () => {
       resize.disconnect()
+      seen.disconnect()
       removeEventListener("pointermove", move)
       removeEventListener("pointerdown", move)
       removeEventListener("pointerup", away)
