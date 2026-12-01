@@ -1,15 +1,13 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { COATS, POSES } from "./catSprites"
+import { loadSprites, type Sprite } from "./catSprites"
 
 // A photo rebuilt from thousands of dots. Near the pointer, each K x K patch of dots
 // flies together into one outlined pixel cat; away from it the dots drift back home.
 
 const SPACING = 3.8 // css px between dots
 const STRIDE = 7 // floats per drawn dot: x, y, size, square, r, g, b
-// ice blue mode: how bright each sprite colour is
-const LEVEL: Record<string, number> = { b: 0.72, s: 0.5, l: 1, i: 0.92, m: 0.9 }
 
 const VERT = `
 attribute vec2 pos;
@@ -44,7 +42,6 @@ const ramp = (from: number, to: number, v: number) => {
   return t * t * (3 - 2 * t)
 }
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-const coats: Record<string, number[]>[] = COATS.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, rgbOf(v)])))
 
 type Cat = {
   x: number; y: number; tone: number; rgb: number[]; coat: number; pixel: number
@@ -52,7 +49,7 @@ type Cat = {
 }
 type Dot = {
   x: number; y: number; tone: number; mask: number; rgb: number[]
-  cat: Cat | null; tx: number; ty: number; code: string; lead: boolean; delay: number
+  cat: Cat | null; tx: number; ty: number; code: string; paint: number[]; lead: boolean; delay: number
 }
 type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean }
 
@@ -99,6 +96,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     let intro = 0 // 1 → 0 while the picture assembles on first load
     let dots: Dot[] = []
     let cats: Cat[] = []
+    let sprites: Sprite[][] = []
     let vertices = new Float32Array()
     let frame = 0
     let spot = 0 // 0 → 1 while the pointer is over the picture
@@ -123,20 +121,22 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           // pose and coat follow the grid, so neighbouring cats never match
           const column = Math.floor(ci / k)
           const line = Math.floor(cj / k)
-          const sprite = POSES[(column + line * 2) % POSES.length]
-          const n = sprite.length
-          const side = k * step * 1.2
+          const coat = (column * 2 + line * 3) % sprites.length
+          const set = sprites[coat]
+          const sprite = set[(column + line * 2) % set.length]
+          const n = sprite.n
+          const side = k * step * 1.3
           const cat: Cat = {
             x: (members[0].x + members[members.length - 1].x) / 2,
             y: (members[0].y + members[members.length - 1].y) / 2,
             tone: mean((d) => d.tone),
             rgb: [0, 1, 2].map((c) => mean((d) => d.rgb[c])),
-            coat: (column * 2 + line * 3) % coats.length,
+            coat,
             pixel: side / n,
             awake: 0, ox: 0, oy: 0, vx: 0, vy: 0, seed,
           }
           const flip = Math.random() > 0.5
-          const at = (u: number, v: number) => sprite[v][flip ? n - 1 - u : u]
+          const at = (u: number, v: number) => sprite.cells[v * n + (flip ? n - 1 - u : u)]
           const place = (d: Dot, u: number, v: number) => {
             d.tx = ((u + 0.5) / n - 0.5) * side
             d.ty = ((v + 0.5) / n - 0.5) * side
@@ -146,16 +146,17 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             const u = Math.floor((((m % k) + 0.5) * n) / k)
             const v = Math.floor(((Math.floor(m / k) + 0.5) * n) / k)
             d.cat = cat
-            d.code = at(u, v) === "." ? "." : "+"
+            d.code = at(u, v) ? "+" : "."
             d.delay = Math.random() * 0.35
             place(d, u, v)
           })
           // then each cat pixel claims its own dot, in reading order so neighbours travel together
           const pixels: [number, number][] = []
-          for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) if (at(u, v) !== ".") pixels.push([u, v])
+          for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) if (at(u, v)) pixels.push([u, v])
           pixels.forEach(([u, v], p) => {
             const d = members[Math.floor((p * members.length) / pixels.length)]
-            d.code = at(u, v)
+            d.code = "x"
+            d.paint = at(u, v)!
             d.lead = true
             place(d, u, v)
           })
@@ -221,11 +222,11 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             tone: sharp ** gamma, // gamma below 1 lifts a dark coat
             mask,
             rgb: [rgb[at * 4] / 255, rgb[at * 4 + 1] / 255, rgb[at * 4 + 2] / 255],
-            cat: null, tx: 0, ty: 0, code: ".", lead: false, delay: 0,
+            cat: null, tx: 0, ty: 0, code: ".", paint: [0, 0, 0], lead: false, delay: 0,
           })
         }
       }
-      group()
+      if (sprites.length) group()
       vertices = new Float32Array(dots.length * STRIDE)
       intro = assemble && !calm ? 1 : 0
       wake()
@@ -313,18 +314,12 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           size = d.lead ? dotSize + (c.pixel + 0.7 - dotSize) * t : dotSize * (1 - ramp(0.5, 1, t))
           if (d.lead) {
             square = ramp(0.45, 0.9, t)
-            const coat = coats[c.coat]
-            const code = d.code
+            const base = d.paint
+            const lum = 0.3 * base[0] + 0.59 * base[1] + 0.11 * base[2]
             let paint: number[]
-            if (colour === "coats") paint = coat[code]
-            else if (code === "k") paint = [0.04, 0.05, 0.11]
-            else if (code === "e" || code === "w") paint = [0.9, 0.97, 1]
-            else if (colour === "real") paint = c.rgb.map((v) => (v ** 0.55 * 1.4 + 0.1) * LEVEL[code] * 1.25)
-            else {
-              const level = LEVEL[code] * (0.68 + 0.45 * c.tone)
-              const white = Math.max(0, LEVEL[code] - 0.8) * 2.2
-              paint = [accent[0] * level + white * 0.5, accent[1] * level + white * 0.18, accent[2] * level]
-            }
+            if (colour === "coats") paint = base
+            else if (colour === "real") paint = c.rgb.map((v) => (v ** 0.55 * 1.4 + 0.1) * (0.35 + lum * 1.1))
+            else paint = accent.map((a) => a * (0.3 + lum * 0.9))
             r += (paint[0] - r) * square
             g += (paint[1] - g) * square
             b += (paint[2] - b) * square
@@ -373,7 +368,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       build(width === 0)
       width = holder.clientWidth
     })
-    image.onload = () => resize.observe(holder)
+    image.onload = () => loadSprites().then((all) => ((sprites = all), resize.observe(holder)))
     image.src = src
 
     addEventListener("pointermove", move, { passive: true })

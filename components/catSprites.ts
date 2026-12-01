@@ -1,90 +1,58 @@
-// Pixel cats with real bodies: a sitting cat, a loaf and a walking cat.
-// k outline · b coat · s stripe · l pale fur · i inner ear · e eye · m nose and mouth · w whisker · . empty
-// Every sprite is padded to a square, centred and sitting on the bottom row, which is what the dot grid expects.
+// Pixel cats from "Pet Cats Pack" by LuizMelo (CC0, https://luizmelo.itch.io/pet-cat-pack).
+// Frames live in public/cats/pets/. Each one is cropped, given a 1px outline and padded onto the
+// same square grid, bottom-centred, so every pixel is the same size whichever pose a cat is in.
 
-const SITTING = [
-  ".kk.......kk.........",
-  ".kik.....kik.........",
-  ".kiikkkkkiik.........",
-  ".kbbbbbbbbbk.........",
-  ".kbsbbbbbsbk.........",
-  ".kbbebbbebbk.........",
-  ".kbbbbbmbbbk.........",
-  ".kbblmlmlbbk.........",
-  ".kbbbllllbbk.........",
-  "..kkbbbbbkk..........",
-  "...kbbllbbkk.........",
-  "...kbblllbbbkk.......",
-  "...kbbllllbbbbk......",
-  "...kbbllllbbbbbk.....",
-  "...kbbllllbbbbbbk....",
-  "...kbbbllbbbbbbsbk..kk",
-  "...kbbbbbbbbbbbbbk.kbk",
-  "...kbbbbbbbbbbbbbkkbk.",
-  "...kbbbbbbbbbbbsbbkbk.",
-  "...kbbbbbbbbbbbbbbkk..",
-  "...kllbbbbbbbbbbllk...",
-  "....kllkkkkkkkkllk....",
-  "....kkkk......kkkk....",
-]
+export type Sprite = { n: number; cells: (number[] | null)[] }
 
-const LOAF = [
-  ".......................",
-  ".......................",
-  ".......................",
-  "...kk.......kk.........",
-  "..kiik.....kiik........",
-  "..kibkkkkkkkbik........",
-  "..kbbbbbbbbbbbk........",
-  "..kbsbbbbbbbsbk........",
-  "..kbbebbbbbebbk........",
-  "..kbbbbbmbbbbbkkkkkkkk.",
-  "..kbblmlmlbbbbbbbbbbbbk",
-  "..kkbblllbbbbbbbbbbbbbk",
-  "...kkbbbbbbbbbbbbbbbsbk",
-  "...kbbbbbbbbbbbbbbbsbbk",
-  "...kbbbbbbbbbbbbbbbbbk.",
-  "..kllkbbbbbbbbbbbkllk..",
-  "..kkkk.kkkkkkkkkkkkkk..",
-]
+const SIZE = 24
+const POSES = ["sitting", "laying", "idle"]
+const COUNT = 6
 
-const WALKING = [
-  "...........................",
-  "......kk.....kk............",
-  ".....kiik...kiik...........",
-  ".....kibkkkkkbik......kk...",
-  "....kbbbbbbbbbbbk....kbk...",
-  "....kbsbbbbbbsbbk...kbk....",
-  "...wkbebbbbbbebbkkkkbk.....",
-  "...wkbbbbbmbbbbbbbbbbk.....",
-  "....kblmlmlbbbbbbbbbbbk....",
-  ".....kkllllbbbbbbbbbbbk....",
-  ".....kbbbbbbbbbbbbbbbsk....",
-  ".....kbbbbbbbbbbbbbbsbk....",
-  ".....kbbbbbbbbbbbbbbbbk....",
-  ".....kbbkkbbbbbbbkbbkbk....",
-  ".....kbk.kbk....kbk.kbk....",
-  "....kllk.kllk..kllk.kllk...",
-  "....kkkk.kkkk..kkkk.kkkk...",
-]
+const load = (src: string) =>
+  new Promise<HTMLImageElement>((done, fail) => {
+    const image = new Image()
+    image.onload = () => done(image)
+    image.onerror = fail
+    image.src = src
+  })
 
-const square = (rows: string[]) => {
-  const size = Math.max(rows.length, ...rows.map((r) => r.length))
-  const left = Math.floor((size - Math.max(...rows.map((r) => r.length))) / 2)
-  const blank = ".".repeat(size)
-  return [
-    ...Array<string>(size - rows.length).fill(blank),
-    ...rows.map((r) => (".".repeat(left) + r).padEnd(size, ".")),
-  ]
+function toSprite(image: HTMLImageElement): Sprite {
+  // sheets hold several 50px frames side by side, the first is enough
+  const frame = document.createElement("canvas")
+  frame.width = frame.height = 50
+  const ctx = frame.getContext("2d", { willReadFrequently: true })!
+  ctx.drawImage(image, 0, 0, 50, 50, 0, 0, 50, 50)
+  const data = ctx.getImageData(0, 0, 50, 50).data
+  const solid = (i: number, j: number) => i >= 0 && j >= 0 && i < 50 && j < 50 && data[(j * 50 + i) * 4 + 3] > 128
+  let x0 = 50, x1 = -1, y0 = 50, y1 = -1
+  for (let j = 0; j < 50; j++) for (let i = 0; i < 50; i++) if (solid(i, j)) (x0 = Math.min(x0, i)), (x1 = Math.max(x1, i)), (y0 = Math.min(y0, j)), (y1 = Math.max(y1, j))
+  const w = x1 - x0 + 1
+  const h = y1 - y0 + 1
+  let light = 0, count = 0
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (solid(i, j)) (light += data[(j * 50 + i) * 4 + 1] / 255), count++
+  // black cats would vanish into the night, so they get a pale outline
+  const outline = light / count < 0.25 ? [0.36, 0.43, 0.66] : [0.06, 0.05, 0.1]
+  const cells: (number[] | null)[] = Array(SIZE * SIZE).fill(null)
+  const left = Math.floor((SIZE - w) / 2)
+  const top = SIZE - 1 - h
+  const at = (i: number, j: number) => (solid(x0 + i, y0 + j) && i >= 0 && j >= 0 && i < w && j < h ? [0, 1, 2].map((c) => data[((y0 + j) * 50 + x0 + i) * 4 + c] / 255) : null)
+  for (let j = -1; j <= h; j++) {
+    for (let i = -1; i <= w; i++) {
+      const u = left + i
+      const v = top + j
+      if (u < 0 || v < 0 || u >= SIZE || v >= SIZE) continue
+      const own = at(i, j)
+      cells[v * SIZE + u] = own ?? (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1) ? outline : null)
+    }
+  }
+  return { n: SIZE, cells }
 }
 
-export const POSES = [SITTING, LOAF, WALKING].map(square)
-
-/** One entry per coat: black, white, grey tabby, ginger, smoke. */
-export const COATS = [
-  { b: "#35333c", s: "#47444f", l: "#575361", i: "#f2a7b4", e: "#ffd23f" },
-  { b: "#fbfbfd", s: "#dde1ea", l: "#ffffff", i: "#f6aebc", e: "#4cc9f0" },
-  { b: "#aaa39d", s: "#7b746f", l: "#f0ebe3", i: "#f2a7b4", e: "#ffd23f" },
-  { b: "#cf7b39", s: "#a55822", l: "#f5cb9e", i: "#f6aebc", e: "#7bd88f" },
-  { b: "#8c8c90", s: "#55555b", l: "#eeeede", i: "#d9d9d2", e: "#ffd23f" },
-].map((coat) => ({ ...coat, k: "#0b0910", m: "#ee8aa3", w: "#c9d3e8" }))
+/** One list per cat (six coats), each holding a sitting, a lying and a standing sprite. */
+export async function loadSprites(): Promise<Sprite[][]> {
+  return Promise.all(
+    Array.from({ length: COUNT }, (_, c) =>
+      Promise.all(POSES.map((pose) => load(`/cats/pets/cat${c + 1}-${pose}.png`).then(toSprite))),
+    ),
+  )
+}

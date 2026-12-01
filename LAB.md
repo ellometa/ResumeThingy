@@ -37,3 +37,6 @@ Photos by AdinaVoicu (`tabby.jpg`) and Aquinassixthway (`siamese.jpg`), both CC0
 
 ## Rainbow cat
 The hero photo is a cat lit by rainbow stage lights (`public/cats/rainbow.jpg`, supplied by the site owner). It keeps its own colours at rest (`native` prop on `CatPixels`); the pixel-cat colour switch still applies to the cats that form near the cursor. The navy and ice-blue palette was left as is, since the photo's blues and violets already sit in it.
+
+## Pixel cats
+Sprites are from the CC0 "Pet Cats Pack" by LuizMelo (https://luizmelo.itch.io/pet-cat-pack), stored in `public/cats/pets/` with its licence file. `components/catSprites.ts` crops one frame per cat and pose, adds a 1px outline and pads them onto a shared 24 x 24 grid.
