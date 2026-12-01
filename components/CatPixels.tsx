@@ -9,23 +9,58 @@ import { loadSprites, type Sprite } from "./catSprites"
 const SPACING = 3.8 // css px between dots
 // magenta, cyan, violet, coral, mint and gold, picked from the rainbow hero
 const RAINBOW = [[1, 0.25, 0.8], [0.25, 0.9, 1], [0.62, 0.45, 1], [1, 0.5, 0.45], [0.35, 1, 0.7], [1, 0.82, 0.35]]
-const STRIDE = 7 // floats per drawn dot: x, y, size, square, r, g, b
+const STRIDE = 15 // floats per dot: home xy, base rgb+size, target xy+delay+cat, paint rgb+kind, id
 
+// All motion runs on the GPU. Each dot carries its resting look and its place in its cat once;
+// per frame only the few dozen cats upload their state (position, wakefulness) in a tiny texture.
 const VERT = `
-attribute vec2 pos;
-attribute vec2 shape; // size, squareness
-attribute vec3 colour;
-uniform vec2 res;
-uniform float dpr;
+attribute vec2 home;
+attribute vec4 look; // base rgb, size
+attribute vec4 aim;  // offset in the cat, delay, cat index (-1: none)
+attribute vec4 coat; // paint rgb, kind (0 scenery, 1 filler, 2 lead)
+attribute float id;
+uniform sampler2D cats; // per cat: x, y, awake, pixel
+uniform float catCount, pass, spot, reach, intro, dpr;
+uniform vec2 res, pointer;
 varying vec2 vShape;
 varying vec3 vColour;
 void main() {
-  vShape = vec2(shape.x * dpr, shape.y);
-  vColour = colour;
-  gl_PointSize = shape.x * dpr;
-  gl_Position = vec4(pos.x / res.x * 2.0 - 1.0, 1.0 - pos.y / res.y * 2.0, 0.0, 1.0);
+  vec2 p = home;
+  if (intro > 0.0) p += vec2(sin(id * 12.9898), cos(id * 78.233)) * 260.0 * intro * intro;
+  float size = look.w, square = 0.0;
+  vec3 col = look.rgb;
+  vec4 cat = vec4(0.0);
+  if (aim.w >= 0.0) cat = texture2D(cats, vec2((aim.w + 0.5) / catCount, 0.5));
+  bool live = cat.z > 0.001;
+  if (live) {
+    float t = smoothstep(aim.z, aim.z + 0.65, cat.z);
+    if (coat.w < 0.5) size *= 1.0 - t;
+    else {
+      float swirl = sin(t * 3.14159) * (aim.z - 0.17) * 40.0;
+      p += (cat.xy + aim.xy - p) * t + vec2(swirl, -swirl);
+      if (coat.w > 1.5) {
+        size += (cat.w + 0.7 - size) * t;
+        square = smoothstep(0.45, 0.9, t);
+        col = mix(col, coat.rgb, square);
+      } else size *= 1.0 - smoothstep(0.5, 1.0, t);
+    }
+  } else if (spot > 0.001) {
+    // what the cats have not claimed streaks away from the pointer and thins out
+    vec2 d = p - pointer;
+    float dist = max(length(d), 0.0001);
+    float n = spot * (1.0 - smoothstep(reach * 0.8, reach * 1.7, dist));
+    p += d / dist * n * 16.0;
+    size *= 1.0 - 0.7 * n;
+  }
+  // pass 0 draws everything but formed cat pixels; pass 1 draws those on top
+  bool formed = coat.w > 1.5 && live;
+  if (pass < 0.5 ? formed : !formed) size = 0.0;
+  vShape = vec2(size * dpr, square);
+  vColour = min(col, 1.0);
+  gl_PointSize = size * dpr;
+  gl_Position = vec4(p.x / res.x * 2.0 - 1.0, 1.0 - p.y / res.y * 2.0, 0.0, 1.0);
   // some GPUs still draw a 1px speck for a zero-sized point, so move those off screen
-  if (shape.x < 0.5) gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+  if (size < 0.5) gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
 }`
 
 const FRAG = `
@@ -46,7 +81,7 @@ const ramp = (from: number, to: number, v: number) => {
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
 type Cat = {
-  x: number; y: number; tone: number; rgb: number[]; coat: number; pixel: number
+  x: number; y: number; tone: number; rgb: number[]; coat: number; pixel: number; index: number
   awake: number; ox: number; oy: number; vx: number; vy: number; seed: number
 }
 type Dot = {
@@ -84,14 +119,24 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
+    if (!gl.getExtension("OES_texture_float") || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) {
+      holder.style.background = `url(${src}) center / cover`
+      return
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-    for (const [name, size, offset] of [["pos", 2, 0], ["shape", 2, 2], ["colour", 3, 4]] as const) {
+    for (const [name, size, offset] of [["home", 2, 0], ["look", 4, 2], ["aim", 4, 6], ["coat", 4, 10], ["id", 1, 14]] as const) {
       const at = gl.getAttribLocation(prog, name)
       gl.enableVertexAttribArray(at)
       gl.vertexAttribPointer(at, size, gl.FLOAT, false, STRIDE * 4, offset * 4)
     }
-    const uRes = gl.getUniformLocation(prog, "res")
-    const uDpr = gl.getUniformLocation(prog, "dpr")
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    const uni = (name: string) => gl.getUniformLocation(prog, name)
+    const uRes = uni("res"), uDpr = uni("dpr"), uCount = uni("catCount"), uPass = uni("pass")
+    const uSpot = uni("spot"), uReach = uni("reach"), uIntro = uni("intro"), uPointer = uni("pointer")
     const accent = rgbOf(getComputedStyle(root).getPropertyValue("--accent").trim() || "#6fd3ff")
 
     let cols = 0, rows = 0, step = 0, pad = 0, k = 0, chosen = 0
@@ -99,9 +144,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     let dots: Dot[] = []
     let cats: Cat[] = []
     let sprites: Sprite[][] = []
-    let vertices = new Float32Array()
-    let base = new Float32Array() // resting vertex of every dot
-    let baseKey = ""
+    let catData = new Float32Array(4)
+    let firstLead = 0
+    let uploaded = ""
     let frame = 0
     let spot = 0 // 0 → 1 while the pointer is over the picture
     let pointer = { x: -1e5, y: -1e5 }
@@ -140,6 +185,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             rgb: [0, 1, 2].map((c) => mean((d) => d.rgb[c])),
             coat,
             pixel: side / n,
+            index: cats.length,
             awake: 0, ox: 0, oy: 0, vx: 0, vy: 0, seed,
           }
           const flip = Math.random() > 0.5
@@ -168,6 +214,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             place(d, u, v)
           })
           cats.push(cat)
+          catData = new Float32Array(cats.length * 4)
         }
       }
     }
@@ -235,10 +282,59 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         }
       }
       if (sprites.length) group()
-      vertices = new Float32Array(dots.length * STRIDE)
-      baseKey = ""
+      upload()
       intro = assemble && !calm ? 1 : 0
       wake()
+    }
+
+    /** Writes every dot's fixed attributes to the GPU. Runs when the picture, grouping or colour changes. */
+    const upload = () => {
+      const colour = root.dataset.colour || "coats"
+      uploaded = `${colour}${native}`
+      const isLead = (d: Dot) => d.lead && d.cat !== null
+      const order = [...dots.keys()].filter((i) => !isLead(dots[i])).concat([...dots.keys()].filter((i) => isLead(dots[i])))
+      firstLead = dots.length - order.filter((i) => isLead(dots[i])).length
+      const data = new Float32Array(dots.length * STRIDE)
+      order.forEach((i, slot) => {
+        const d = dots[i]
+        const c = d.cat
+        const size = d.mask < 0.06 ? 0
+          : colour === "real" || native ? step * 1.5 * d.mask * (0.85 + 0.15 * d.tone)
+          : step * 1.4 * Math.sqrt(d.tone) * d.mask
+        let r: number, g: number, b: number
+        if (colour === "real" || native) {
+          // lift the mid-tones so the dots read as bright as the photo they came from
+          r = d.rgb[0] ** 0.7 * 1.3
+          g = d.rgb[1] ** 0.7 * 1.3
+          b = d.rgb[2] ** 0.7 * 1.3
+        } else {
+          const glow = 0.42 + 0.58 * d.tone
+          const white = Math.max(0, d.tone - 0.7) * 2.2
+          r = accent[0] * glow + white * 0.55
+          g = accent[1] * glow + white * 0.2
+          b = accent[2] * glow
+        }
+        let pr = 0, pg = 0, pb = 0
+        if (isLead(d)) {
+          const lum = 0.3 * d.paint[0] + 0.59 * d.paint[1] + 0.11 * d.paint[2]
+          if (colour === "coats") {
+            // each coat gets one rainbow hue from the hero photo; the sprite only supplies the shading
+            const hue = RAINBOW[c!.coat % RAINBOW.length]
+            const shade = 0.22 + lum * 1.05
+            const shine = Math.max(0, lum - 0.72) * 1.6
+            ;[pr, pg, pb] = hue.map((h) => h * shade + shine)
+          } else if (colour === "real") {
+            const k2 = 0.35 + lum * 1.1
+            ;[pr, pg, pb] = c!.rgb.map((v) => (v ** 0.55 * 1.4 + 0.1) * k2)
+          } else {
+            const k2 = 0.3 + lum * 0.9
+            ;[pr, pg, pb] = accent.map((a) => a * k2)
+          }
+        }
+        const kind = !c || d.code === "." ? 0 : d.code === "+" ? 1 : 2
+        data.set([d.x, d.y, r, g, b, size, d.tx, d.ty, d.delay, c ? c.index : -1, pr, pg, pb, kind, i], slot * STRIDE)
+      })
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     }
 
     const draw = (time: number) => {
@@ -283,110 +379,22 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         else if (goal < 0.004) c.awake = c.ox = c.oy = 0
       }
 
-      // a dot's resting look (position, size, colour) only changes with the tuner, so it is worked out once
       const key = `${colour}${native}`
-      if (baseKey !== key) {
-        baseKey = key
-        base = new Float32Array(dots.length * STRIDE)
-        dots.forEach((d, i) => {
-          const dotSize = d.mask < 0.06 ? 0
-            : colour === "real" || native ? step * 1.5 * d.mask * (0.85 + 0.15 * d.tone)
-            : step * 1.4 * Math.sqrt(d.tone) * d.mask
-          let r: number, g: number, b: number
-          if (colour === "real" || native) {
-            // lift the mid-tones so the dots read as bright as the photo they came from
-            r = d.rgb[0] ** 0.7 * 1.3
-            g = d.rgb[1] ** 0.7 * 1.3
-            b = d.rgb[2] ** 0.7 * 1.3
-          } else {
-            const glow = 0.42 + 0.58 * d.tone
-            const white = Math.max(0, d.tone - 0.7) * 2.2
-            r = accent[0] * glow + white * 0.55
-            g = accent[1] * glow + white * 0.2
-            b = accent[2] * glow
-          }
-          base.set([d.x, d.y, dotSize, 0, Math.min(1, r), Math.min(1, g), Math.min(1, b)], i * STRIDE)
-        })
-      }
-      const farSq = (reach * 1.7) ** 2
-      // scenery fills the buffer from the front and cat pixels from the back, so cats draw on top
-      let under = 0
-      let back = dots.length
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i]
-        const c = d.cat
-        const o = i * STRIDE
-        const awake = c !== null && c.awake > 0.001
-        // sleeping dots far from the pointer have not changed: copy them straight over
-        if (!awake && intro <= 0 && (spot <= 0.001 || (d.x - px) ** 2 + (d.y - py) ** 2 > farSq)) {
-          vertices.set(base.subarray(o, o + STRIDE), under++ * STRIDE)
-          continue
-        }
-        let x = d.x, y = d.y, size = base[o + 2], square = 0
-        let r = base[o + 4], g = base[o + 5], b = base[o + 6]
-        if (intro > 0) {
-          x += Math.sin(i * 12.9898) * 260 * intro * intro
-          y += Math.cos(i * 78.233) * 260 * intro * intro
-        }
-        if (awake && d.code === ".") {
-          // dots outside the cat's outline stay put and dim, so the big picture carries on behind it
-          size *= 1 - ramp(d.delay, d.delay + 0.65, c.awake)
-        } else if (awake) {
-          const t = ramp(d.delay, d.delay + 0.65, c.awake)
-          const swirl = Math.sin(t * Math.PI) * (d.delay - 0.17) * 40
-          x += (c.x + c.ox + d.tx - x) * t + swirl
-          y += (c.y + c.oy + d.ty - y) * t - swirl
-          // the lead dot of each cat pixel becomes a solid square; the rest vanish into it
-          size = d.lead ? size + (c.pixel + 0.7 - size) * t : size * (1 - ramp(0.5, 1, t))
-          if (d.lead) {
-            square = ramp(0.45, 0.9, t)
-            const p = d.paint
-            const lum = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
-            let pr: number, pg: number, pb: number
-            if (colour === "coats") {
-              // each coat gets one rainbow hue from the hero photo; the sprite only supplies the shading
-              const hue = RAINBOW[c.coat % RAINBOW.length]
-              const shade = 0.22 + lum * 1.05
-              const shine = Math.max(0, lum - 0.72) * 1.6
-              pr = hue[0] * shade + shine
-              pg = hue[1] * shade + shine
-              pb = hue[2] * shade + shine
-            } else if (colour === "real") {
-              const k2 = 0.35 + lum * 1.1
-              pr = (c.rgb[0] ** 0.55 * 1.4 + 0.1) * k2
-              pg = (c.rgb[1] ** 0.55 * 1.4 + 0.1) * k2
-              pb = (c.rgb[2] ** 0.55 * 1.4 + 0.1) * k2
-            } else {
-              const k2 = 0.3 + lum * 0.9
-              pr = accent[0] * k2
-              pg = accent[1] * k2
-              pb = accent[2] * k2
-            }
-            r += (pr - r) * square
-            g += (pg - g) * square
-            b += (pb - b) * square
-          }
-        }
-        if (spot > 0.001 && !awake) {
-          // everything the cats have not claimed streaks away from the pointer and thins out
-          const dx = x - px, dy = y - py, dist = Math.hypot(dx, dy) || 1
-          const n = spot * (1 - ramp(reach * 0.8, reach * 1.7, dist))
-          x += (dx / dist) * n * 16
-          y += (dy / dist) * n * 16
-          size *= 1 - 0.7 * n
-        }
-        const at = (d.lead && awake ? --back : under++) * STRIDE
-        vertices[at] = x
-        vertices[at + 1] = y
-        vertices[at + 2] = size
-        vertices[at + 3] = square
-        vertices[at + 4] = Math.min(1, r)
-        vertices[at + 5] = Math.min(1, g)
-        vertices[at + 6] = Math.min(1, b)
-      }
-      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW)
+      if (uploaded !== key) upload()
+      cats.forEach((c, i) => catData.set([c.x + c.ox, c.y + c.oy, c.awake, c.pixel], i * 4))
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, Math.max(1, cats.length), 1, 0, gl.RGBA, gl.FLOAT, catData.length ? catData : new Float32Array(4))
+      gl.uniform1f(uCount, Math.max(1, cats.length))
+      gl.uniform1f(uSpot, spot)
+      gl.uniform1f(uReach, reach)
+      gl.uniform1f(uIntro, intro)
+      gl.uniform2f(uPointer, px, py)
       gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform1f(uPass, 0)
       gl.drawArrays(gl.POINTS, 0, dots.length)
+      if (cats.some((c) => c.awake > 0.001)) {
+        gl.uniform1f(uPass, 1)
+        gl.drawArrays(gl.POINTS, firstLead, dots.length - firstLead)
+      }
       if (intro > 0) {
         intro = Math.max(0, intro - 0.016)
         busy = true
@@ -407,7 +415,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     }
     const tuned = () => {
       const size = setting("cluster", 44)
-      if (dots.length && size !== chosen) (size < 24 || chosen < 24 ? build(false) : group())
+      if (dots.length && size !== chosen) (size < 24 || chosen < 24 ? build(false) : (group(), upload()))
       wake()
     }
 
