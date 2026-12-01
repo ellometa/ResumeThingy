@@ -101,6 +101,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     let cats: Cat[] = []
     let vertices = new Float32Array()
     let frame = 0
+    let spot = 0 // 0 → 1 while the pointer is over the picture
     let pointer = { x: -1e5, y: -1e5 }
     const image = new Image()
 
@@ -239,11 +240,15 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const colour = root.dataset.colour || "coats"
       const reach = setting("reach", 140)
       let busy = false
+      const over = px > -pad && py > -pad && px < canvas.clientWidth && py < canvas.clientHeight
+      const spotGoal = !calm && over ? 1 : 0
+      spot += (spotGoal - spot) * 0.1
+      if (Math.abs(spotGoal - spot) > 0.004) busy = true
 
       for (const c of cats) {
         const wandered = Math.abs(c.ox) + Math.abs(c.oy)
         // a narrow ramp: a patch is clearly dots or clearly a cat, rarely in between
-        const near = calm ? 0 : 1 - ramp(reach * 0.8, reach * 1.05, Math.hypot(c.x - px, c.y - py))
+        const near = calm ? 0 : 1 - ramp(reach * 0.9, reach * 0.98, Math.hypot(c.x - px, c.y - py))
         const goal = Math.max(near, ramp(1.5, 16, wandered))
         c.awake += (goal - c.awake) * (goal > c.awake ? 0.13 : 0.055)
 
@@ -270,7 +275,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
       // scenery fills the buffer from the front and cat pixels from the back, so cats draw on top
       let under = 0
-      let over = dots.length
+      let back = dots.length
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i]
         const c = d.cat
@@ -298,9 +303,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         if (c && c.awake > 0.001 && d.code === ".") {
           // dots outside the cat's outline stay put and dim, so the big picture carries on behind it
           const t = ramp(d.delay, d.delay + 0.65, c.awake)
-          // the clearing is round-cornered, so cats sit on a soft patch of sky rather than a hard square
-          const edge = 0.7 * ramp(0.38, 0.5, Math.max(Math.abs(d.x - c.x), Math.abs(d.y - c.y)) / (k * step))
-          size *= 1 - t * (1 - edge)
+          size *= 1 - t
         } else if (c && c.awake > 0.001) {
           const t = ramp(d.delay, d.delay + 0.65, c.awake)
           const swirl = Math.sin(t * Math.PI) * (d.delay - 0.17) * 40
@@ -327,7 +330,15 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             b += (paint[2] - b) * square
           }
         }
-        const slot = d.lead && c && c.awake > 0.001 ? --over : under++
+        if (spot > 0.001 && !(c && c.awake > 0.001)) {
+          // everything the cats have not claimed streaks away from the pointer and thins out
+          const dx = x - px, dy = y - py, dist = Math.hypot(dx, dy) || 1
+          const n = spot * (1 - ramp(reach * 0.8, reach * 1.7, dist))
+          x += (dx / dist) * n * 16
+          y += (dy / dist) * n * 16
+          size *= 1 - 0.7 * n
+        }
+        const slot = d.lead && c && c.awake > 0.001 ? --back : under++
         vertices.set([x, y, size, square, Math.min(1, r), Math.min(1, g), Math.min(1, b)], slot * STRIDE)
       }
       gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW)
