@@ -92,7 +92,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     const uDpr = gl.getUniformLocation(prog, "dpr")
     const accent = rgbOf(getComputedStyle(root).getPropertyValue("--accent").trim() || "#6fd3ff")
 
-    let cols = 0, rows = 0, step = 0, pad = 0, k = 0
+    let cols = 0, rows = 0, step = 0, pad = 0, k = 0, chosen = 0
     let intro = 0 // 1 → 0 while the picture assembles on first load
     let dots: Dot[] = []
     let cats: Cat[] = []
@@ -107,7 +107,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     /** Cuts the dots into k x k patches and gives every dot its place in that patch's cat. */
     const group = () => {
-      k = setting("cluster", 44)
+      chosen = setting("cluster", 44)
+      // cats always keep 24 x 24 pixels; smaller sizes come from a finer dot grid (see build)
+      k = Math.max(24, chosen)
       cats = []
       for (const d of dots) (d.cat = null), (d.lead = false)
       for (let cj = Math.floor((rows % k) / 2); cj + k <= rows; cj += k) {
@@ -124,7 +126,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           const coat = (column * 2 + line * 3) % sprites.length
           const set = sprites[coat]
           const sprite = set[(column + line * 2) % set.length]
-          const n = sprite.n
+          const sn = sprite.n
+          const n = sn
           const side = k * step * 1.3
           const cat: Cat = {
             x: (members[0].x + members[members.length - 1].x) / 2,
@@ -136,7 +139,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             awake: 0, ox: 0, oy: 0, vx: 0, vy: 0, seed,
           }
           const flip = Math.random() > 0.5
-          const at = (u: number, v: number) => sprite.cells[v * n + (flip ? n - 1 - u : u)]
+          const at = (u: number, v: number) => sprite.cells[Math.floor(((v + 0.5) * sn) / n) * sn + Math.floor((((flip ? n - 1 - u : u) + 0.5) * sn) / n)]
           const place = (d: Dot, u: number, v: number) => {
             d.tx = ((u + 0.5) / n - 0.5) * side
             d.ty = ((v + 0.5) / n - 0.5) * side
@@ -169,7 +172,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const w = holder.clientWidth
       const h = holder.clientHeight
       if (!w || !h || !image.width) return
-      cols = Math.min(168, Math.round(w / SPACING))
+      const fine = Math.min(1, setting("cluster", 44) / 24)
+      cols = Math.min(168 / fine, Math.round(w / (SPACING * fine)))
       rows = Math.round((cols * h) / w)
       step = w / cols
       // the canvas overhangs the photo so wandering cats are not cut off
@@ -358,7 +362,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       wake()
     }
     const tuned = () => {
-      if (dots.length && setting("cluster", 44) !== k) group()
+      const size = setting("cluster", 44)
+      if (dots.length && size !== chosen) (size < 24 || chosen < 24 ? build(false) : group())
       wake()
     }
 

@@ -9,7 +9,7 @@ const GROUPS = [
 ] as const
 
 const SLIDERS = [
-  { key: "cluster", label: "Cat size", min: 24, max: 72, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
+  { key: "cluster", label: "Cat size", min: 12, max: 72, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
