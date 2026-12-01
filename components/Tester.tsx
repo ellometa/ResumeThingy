@@ -13,7 +13,7 @@ const SLIDERS = [
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "26", reach: "140" }
+const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "34", reach: "140" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {

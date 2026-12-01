@@ -109,7 +109,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     /** Cuts the dots into k x k patches and gives every dot its place in that patch's cat. */
     const group = () => {
-      k = setting("cluster", 26)
+      k = setting("cluster", 34)
       cats = []
       for (const d of dots) (d.cat = null), (d.lead = false)
       for (let cj = Math.floor((rows % k) / 2); cj + k <= rows; cj += k) {
@@ -125,7 +125,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           const line = Math.floor(cj / k)
           const sprite = POSES[(column + line * 2) % POSES.length]
           const n = sprite.length
-          const side = k * step * 1.12
+          const side = k * step * 1.2
           const cat: Cat = {
             x: (members[0].x + members[members.length - 1].x) / 2,
             y: (members[0].y + members[members.length - 1].y) / 2,
@@ -363,7 +363,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       wake()
     }
     const tuned = () => {
-      if (dots.length && setting("cluster", 26) !== k) group()
+      if (dots.length && setting("cluster", 34) !== k) group()
       wake()
     }
 
