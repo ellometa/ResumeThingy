@@ -5,15 +5,15 @@ import { useEffect, useState } from "react"
 const GROUPS = [
   { key: "type", label: "Headlines", options: [["dot", "Dot matrix"], ["serif", "Editorial"], ["wide", "Futuristic"], ["grotesk", "Grotesk"]] },
   { key: "cats", label: "Pixel cats", options: [["morph", "In place"], ["scatter", "Scatter"], ["drift", "Drift"]] },
-  { key: "colour", label: "Colour", options: [["ice", "Ice blue"], ["minecraft", "Minecraft"], ["real", "Real"]] },
+  { key: "colour", label: "Colour", options: [["coats", "Coats"], ["ice", "Ice blue"], ["real", "Real"]] },
 ] as const
 
 const SLIDERS = [
-  { key: "cluster", label: "Cat size", min: 12, max: 32, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
+  { key: "cluster", label: "Cat size", min: 20, max: 40, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "ice", cluster: "20", reach: "130" }
+const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "26", reach: "140" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {
@@ -32,7 +32,7 @@ export default function Tester() {
     const query = new URLSearchParams(location.search)
     let saved: Record<string, string> = {}
     try {
-      saved = JSON.parse(localStorage.getItem("lab") || "{}")
+      saved = JSON.parse(localStorage.getItem("lab-2") || "{}")
     } catch {}
     for (const g of GROUPS) {
       const value = query.get(g.key) ?? saved[g.key]
@@ -49,7 +49,7 @@ export default function Tester() {
     const next = { ...choice, [key]: value }
     apply(next)
     try {
-      localStorage.setItem("lab", JSON.stringify(next))
+      localStorage.setItem("lab-2", JSON.stringify(next))
     } catch {}
   }
 

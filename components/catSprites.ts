@@ -1,85 +1,95 @@
-// Blocky pixel cats. Every sprite is square.
-// b coat · s stripe/shade · l light fur · e eye · p pupil · n nose · . empty
-
-export const HEAD = [
-  "............",
-  "bb........bb",
-  "bnb......bnb",
-  "bbbbbbbbbbbb",
-  "bsbbsbbsbbsb",
-  "bbbbbbbbbbbb",
-  "bepbbbbbbpeb",
-  "bepbbbbbbpeb",
-  "bbbllnnllbbb",
-  "bbllllllllbb",
-  ".bbbbbbbbbb.",
-  "............",
-]
+// Chunky outlined pixel cats, 24 x 24 each.
+// k outline · b coat · s stripe · l pale fur · i inner ear · e eye · m mouth · w whisker
+// h heart · j heart shine · . empty
 
 const SITTING = [
-  "................",
-  "..bb........bb..",
-  "..bnb......bnb..",
-  "..bbbbbbbbbbbb..",
-  "..bsbbsbbsbbsb..",
-  "..bbbbbbbbbbbb..",
-  "..bepbbbbbbpeb..",
-  "..bbbllnnllbbb..",
-  "..bbllllllllbb..",
-  "....bllllllb....",
-  "...bbbllllbbb...",
-  "...bsbllllbsb.ss",
-  "...bbbllllbbbbs.",
-  "...bsbbllbbsbbb.",
-  "...llbb..bbll...",
-  "...ll......ll...",
+  "........................",
+  "...kk..........kk.......",
+  "..kiik........kiik......",
+  "..kiibk......kbiik......",
+  "..kibbbkkkkkkbbbik......",
+  "..kbbbbsbssbsbbbbk......",
+  "..kbbbbsbssbsbbbbk......",
+  "..kbbbbbbbbbbbbbbk......",
+  "wwkbbbbbbbbbbbbbbkww....",
+  "..kbbebbbbbbbbebbk......",
+  "wwkbbebbbbbbbbebbkww....",
+  "..kbbbbbbmmbbbbbbk......",
+  "..kbbbblmllmlbbbbk......",
+  "...kbbbllllllbbbk.......",
+  "....kkbbbbbbbbkk...kkk..",
+  "....kbbbllllbbbk..kbbbk.",
+  "...kbbbllllllbbbk.kskbk.",
+  "...kbsbllllllbsbk.kbkbk.",
+  "...kbbbllllllbbbkkkskk..",
+  "...kbbbbllllbbbbbsbbk...",
+  "...kbsbbbkkbbbsbbbbk....",
+  "...klllbkkkkblllkkk.....",
+  "....kkkk....kkkk........",
+  "........................",
+]
+
+const KITTEN = [
+  "......hh.hh.............",
+  ".....hjhhhhh......kk....",
+  ".....hhhhhhh.....ksbk...",
+  ".kkk..hhhhh.kk..ksbbk...",
+  "klllk...h..kbbkkkbbbbk..",
+  "kbbbk....kkbbbbbbbbbbk..",
+  "ksssk...kbbsbsbbbbbbbk..",
+  "kbbbk...kbbbbbbbbbbbbbk.",
+  "ksssk...kbbbbbbmmbbbblk.",
+  ".kbbk...kbbbblmemllllkww",
+  ".ksskkkkkbblllmmmlkklk..",
+  "..kbbbbbbkkllllllllllkww",
+  "..ksbsbbbbbkklllllllkk..",
+  ".kbbbsbbbbbbbkkkkkkk....",
+  ".kbbbbbbbsbbbbbblbk.....",
+  ".kssbbbbbbbbbbbllbkkkk..",
+  ".kbbbbllbbbbbbbbbkllllk.",
+  ".klllbllkbbbkblllklllk..",
+  ".klllkkk.kllllkk..kkk...",
+  "..kkk....klllk..........",
+  "..........kkk...........",
+  "........................",
+  "........................",
+  "........................",
 ]
 
 const LOAF = [
-  "................",
-  "................",
-  "................",
-  ".bb...bb........",
-  ".bnb.bnb........",
-  ".bbbbbbb........",
-  ".bepbpeb....ss..",
-  ".bepbpebbbbbbbs.",
-  ".bbblnlbbsbbsbbs",
-  ".blllllbbsbbsbbs",
-  "..bbbbbbbbbbbbbs",
-  "..bbbbbbbbbbbbb.",
-  "..llbbllbbbbll..",
-  "................",
-  "................",
-  "................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "...kk.....kk............",
+  "..kiik...kiik...........",
+  "..kibbkkkbbik...........",
+  ".kbbbsbsbsbbbkkkkkk.....",
+  ".kbbbbbbbbbbbksbsbskk...",
+  "wkbmmbbbbbmmbkbsbsbbbk..",
+  ".kbbbbbmmbbbbkbbbbbbbbk.",
+  "wkbblmllllmlbkbbbbbbbbk.",
+  ".kkbbllllllbkbbbbbbbbbk.",
+  "..kkbbbbbbbkbbbbbbbbbbk.",
+  ".klllkkkklllkbbbbbbbbkk.",
+  ".klllk..klllkkksssssbbk.",
+  "..kkk....kkk...kkkkkkk..",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
 ]
 
-const WALKING = [
-  "................",
-  "................",
-  "................",
-  "...........b..b.",
-  "ss........bbbbbb",
-  ".s........bbbbbb",
-  ".ss.......bepbpe",
-  "..sbbbbbbbbbblnl",
-  "..bsbbsbbsbbblll",
-  "..bbbbbbbbbbbbb.",
-  "..bbbllllllbbb..",
-  "..bb.bb..bb.bb..",
-  "..bb.bb..bb.bb..",
-  "..ll.ll..ll.ll..",
-  "................",
-  "................",
-]
+export const POSES = [SITTING, KITTEN, LOAF]
 
-export const POSES = [SITTING, LOAF, WALKING]
-
-/** Coats for the "Minecraft" colour mode: coat, stripe, light fur, eye, nose. */
+/** One entry per coat: black, white, grey tabby, ginger, smoke. */
 export const COATS = [
-  { b: "#d98a3d", s: "#a85f22", l: "#f6dcb2", e: "#8ee35f", n: "#f29ab0" }, // ginger
-  { b: "#4b5370", s: "#333a54", l: "#e9edf6", e: "#ffd23f", n: "#e98aa6" }, // tuxedo
-  { b: "#e8d9c0", s: "#6a4f40", l: "#fbf4e6", e: "#5ab8ff", n: "#8a5a5a" }, // siamese
-  { b: "#eef3fa", s: "#bcc8da", l: "#ffffff", e: "#46c6f5", n: "#f6a8bd" }, // white
-  { b: "#8d97ab", s: "#59627a", l: "#d9dfea", e: "#a6e85f", n: "#eba0b4" }, // grey
-]
+  { b: "#35333c", s: "#47444f", l: "#575361", i: "#f2a7b4", e: "#ffab2e", m: "#0d0b12" },
+  { b: "#fbfbfd", s: "#dde1ea", l: "#ffffff", i: "#f6aebc", e: "#35bdf0", m: "#2a2630" },
+  { b: "#aaa39d", s: "#7b746f", l: "#f0ebe3", i: "#f2a7b4", e: "#ffffff", m: "#1c1820" },
+  { b: "#cf7b39", s: "#a55822", l: "#f5cb9e", i: "#f6aebc", e: "#ffffff", m: "#2b160c" },
+  { b: "#8c8c90", s: "#55555b", l: "#eeeede", i: "#d9d9d2", e: "#17151b", m: "#17151b" },
+].map((coat) => ({ ...coat, k: "#0b0910", w: "#c9d3e8", h: "#e8433a", j: "#ff9a78" }))

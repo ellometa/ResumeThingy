@@ -1,14 +1,15 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { COATS, HEAD, POSES } from "./catSprites"
+import { COATS, POSES } from "./catSprites"
 
 // A photo rebuilt from thousands of dots. Near the pointer, each K x K patch of dots
-// flies together into one blocky pixel cat; away from it the dots drift back home.
+// flies together into one outlined pixel cat; away from it the dots drift back home.
 
 const SPACING = 3.8 // css px between dots
 const STRIDE = 7 // floats per drawn dot: x, y, size, square, r, g, b
-const LEVEL: Record<string, number> = { b: 0.74, s: 0.45, l: 1, n: 0.9 } // brightness per sprite colour
+// ice blue mode: how bright each sprite colour is
+const LEVEL: Record<string, number> = { b: 0.72, s: 0.5, l: 1, i: 0.92, h: 0.8, j: 1 }
 
 const VERT = `
 attribute vec2 pos;
@@ -107,9 +108,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     /** Cuts the dots into k x k patches and gives every dot its place in that patch's cat. */
     const group = () => {
-      k = setting("cluster", 20)
+      k = setting("cluster", 26)
       cats = []
-      for (const d of dots) d.cat = null
+      for (const d of dots) (d.cat = null), (d.lead = false)
       for (let cj = Math.floor((rows % k) / 2); cj + k <= rows; cj += k) {
         for (let ci = Math.floor((cols % k) / 2); ci + k <= cols; ci += k) {
           const members: Dot[] = []
@@ -118,33 +119,44 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           // patches that are mostly empty sky stay as plain dots
           if (mean((d) => d.mask) < 0.4) continue
           const seed = Math.random()
-          // under 16 dots a side only the 12px face has room to stay readable
-          const sprite = k < 16 ? HEAD : POSES[Math.floor(seed * POSES.length)]
+          // pose and coat follow the grid, so neighbouring cats never match
+          const column = Math.floor(ci / k)
+          const line = Math.floor(cj / k)
+          const sprite = POSES[(column + line * 2) % POSES.length]
           const n = sprite.length
-          const side = k * step * 0.96
+          const side = k * step * 0.98
           const cat: Cat = {
             x: (members[0].x + members[members.length - 1].x) / 2,
             y: (members[0].y + members[members.length - 1].y) / 2,
             tone: mean((d) => d.tone),
             rgb: [0, 1, 2].map((c) => mean((d) => d.rgb[c])),
-            coat: Math.floor(Math.random() * coats.length),
+            coat: (column * 2 + line * 3) % coats.length,
             pixel: side / n,
             awake: 0, ox: 0, oy: 0, vx: 0, vy: 0, seed,
           }
           const flip = Math.random() > 0.5
-          const taken = new Set<number>()
-          members.forEach((d, at) => {
-            const u = Math.floor((((at % k) + 0.5) * n) / k)
-            const v = Math.floor(((Math.floor(at / k) + 0.5) * n) / k)
-            const code = sprite[v][flip ? n - 1 - u : u]
-            d.cat = cat
-            d.code = code
-            // several dots pile into each cat pixel; the first one grows to fill it
-            d.lead = code !== "." && !taken.has(v * n + u)
-            taken.add(v * n + u)
+          const at = (u: number, v: number) => sprite[v][flip ? n - 1 - u : u]
+          const place = (d: Dot, u: number, v: number) => {
             d.tx = ((u + 0.5) / n - 0.5) * side
             d.ty = ((v + 0.5) / n - 0.5) * side
+          }
+          // every dot starts as scenery ("." stays put) or filler ("+" melts into the cat)
+          members.forEach((d, m) => {
+            const u = Math.floor((((m % k) + 0.5) * n) / k)
+            const v = Math.floor(((Math.floor(m / k) + 0.5) * n) / k)
+            d.cat = cat
+            d.code = at(u, v) === "." ? "." : "+"
             d.delay = Math.random() * 0.35
+            place(d, u, v)
+          })
+          // then each cat pixel claims its own dot, in reading order so neighbours travel together
+          const pixels: [number, number][] = []
+          for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) if (at(u, v) !== ".") pixels.push([u, v])
+          pixels.forEach(([u, v], p) => {
+            const d = members[Math.floor((p * members.length) / pixels.length)]
+            d.code = at(u, v)
+            d.lead = true
+            place(d, u, v)
           })
           cats.push(cat)
         }
@@ -224,8 +236,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const px = pointer.x - rect.left
       const py = pointer.y - rect.top
       const mode = root.dataset.cats || "morph"
-      const colour = root.dataset.colour || "ice"
-      const reach = setting("reach", 130)
+      const colour = root.dataset.colour || "coats"
+      const reach = setting("reach", 140)
       let busy = false
 
       for (const c of cats) {
@@ -256,6 +268,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         else if (goal < 0.004) c.awake = c.ox = c.oy = 0
       }
 
+      // scenery fills the buffer from the front and cat pixels from the back, so cats draw on top
+      let under = 0
+      let over = dots.length
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i]
         const c = d.cat
@@ -282,10 +297,10 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         if (c && c.awake > 0.001 && d.code === ".") {
           // dots outside the cat's outline stay put and dim, so the big picture carries on behind it
           const t = ramp(d.delay, d.delay + 0.65, c.awake)
-          size *= 1 - 0.5 * t
-          r *= 1 - 0.4 * t
-          g *= 1 - 0.4 * t
-          b *= 1 - 0.4 * t
+          size *= 1 - 0.3 * t
+          r *= 1 - 0.22 * t
+          g *= 1 - 0.22 * t
+          b *= 1 - 0.22 * t
         } else if (c && c.awake > 0.001) {
           const t = ramp(d.delay, d.delay + 0.65, c.awake)
           const swirl = Math.sin(t * Math.PI) * (d.delay - 0.17) * 40
@@ -295,16 +310,16 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           size = d.lead ? dotSize + (c.pixel + 0.7 - dotSize) * t : dotSize * (1 - ramp(0.5, 1, t))
           if (d.lead) {
             square = ramp(0.45, 0.9, t)
-            const light = 0.62 + 0.55 * c.tone
             const coat = coats[c.coat]
+            const code = d.code
             let paint: number[]
-            if (d.code === "p") paint = [0.03, 0.06, 0.14]
-            else if (d.code === "e") paint = colour === "ice" ? [0.96, 0.99, 1] : coat.e
-            else if (colour === "minecraft") paint = coat[d.code].map((v) => v * Math.min(1.05, light + 0.12))
-            else if (colour === "real") paint = c.rgb.map((v) => (v * 0.9 + 0.16) * LEVEL[d.code] * 1.4)
+            if (colour === "coats") paint = coat[code]
+            else if (code === "k" || code === "m") paint = [0.04, 0.05, 0.11]
+            else if (code === "e" || code === "w") paint = [0.9, 0.97, 1]
+            else if (colour === "real") paint = c.rgb.map((v) => (v * 0.9 + 0.16) * LEVEL[code] * 1.4)
             else {
-              const level = LEVEL[d.code] * light
-              const white = Math.max(0, LEVEL[d.code] - 0.8) * 2.2
+              const level = LEVEL[code] * (0.68 + 0.45 * c.tone)
+              const white = Math.max(0, LEVEL[code] - 0.8) * 2.2
               paint = [accent[0] * level + white * 0.5, accent[1] * level + white * 0.18, accent[2] * level]
             }
             r += (paint[0] - r) * square
@@ -312,7 +327,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             b += (paint[2] - b) * square
           }
         }
-        vertices.set([x, y, size, square, Math.min(1, r), Math.min(1, g), Math.min(1, b)], i * STRIDE)
+        const slot = d.lead && c && c.awake > 0.001 ? --over : under++
+        vertices.set([x, y, size, square, Math.min(1, r), Math.min(1, g), Math.min(1, b)], slot * STRIDE)
       }
       gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -336,7 +352,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       wake()
     }
     const tuned = () => {
-      if (dots.length && setting("cluster", 20) !== k) group()
+      if (dots.length && setting("cluster", 26) !== k) group()
       wake()
     }
 
