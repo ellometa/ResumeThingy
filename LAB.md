@@ -1,16 +1,8 @@
 # Design lab
 
-Three versions of the portfolio, compared over one week from 1 December 2026. The live site (`main`) is unchanged until a version is chosen.
+Showcase was chosen on 2 December 2026 and is now the only version, served at `/`: name and round cat photo on top, then stacking project cards with screenshots. The contest and terminal versions were removed. The live site (`main`) is unchanged until this branch is merged.
 
-## Versions
-
-| Path | Hero | Projects | Headings |
-|---|---|---|---|
-| `/contest` | Name, round cat photo, standings tiles | Problemset table | Rounded |
-| `/terminal` | Name, working terminal, small cat photo | Problemset table | Rounded |
-| `/showcase` (also `/`) | Name, round cat photo | Stacking cards with screenshots | Rounded |
-
-Shared by all three: a dark blue night sky, a sleeping cat, project screenshots, the liquid cursor and cats rebuilt from thousands of dots (`components/CatPixels.tsx`). Near the pointer, patches of dots fly together into outlined pixel cats (sprites in `components/catSprites.ts`).
+Includes: a dark blue night sky, a sleeping cat, project screenshots, the liquid cursor and cats rebuilt from thousands of dots (`components/CatPixels.tsx`). Near the pointer, patches of dots fly together into outlined pixel cats (sprites in `components/catSprites.ts`).
 
 ## Style tester
 
