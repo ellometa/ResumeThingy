@@ -1,11 +1,14 @@
 import type { Metadata } from "next"
-import { Doto, Fredoka, JetBrains_Mono, Nunito } from "next/font/google"
+import { Doto, Geist, Instrument_Serif, JetBrains_Mono, Space_Grotesk, Unbounded } from "next/font/google"
+import Tester from "@/components/Tester"
 import Cursor from "@/components/Cursor"
 import data from "@/data/resume.json"
 import "./globals.css"
 
-const sans = Nunito({ subsets: ["latin"], variable: "--sans" })
-const round = Fredoka({ subsets: ["latin"], variable: "--round" })
+const sans = Geist({ subsets: ["latin"], variable: "--sans" })
+const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--grotesk" })
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--serif" })
+const wide = Unbounded({ subsets: ["latin"], variable: "--wide" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--mono" })
 const dot = Doto({ subsets: ["latin"], axes: ["ROND"], variable: "--dot" })
 
@@ -22,9 +25,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${dot.variable} ${round.variable}`}>
+    <html
+      lang="en"
+      className={[sans, mono, dot, grotesk, serif, wide].map((f) => f.variable).join(" ")}
+      data-type="dot"
+      suppressHydrationWarning
+    >
       <body>
         {children}
+        <Tester />
         <Cursor />
       </body>
     </html>

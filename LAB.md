@@ -10,7 +10,11 @@ Three versions of the portfolio, compared over one week from 1 December 2026. Th
 | `/terminal` | Name, working terminal, small cat photo | Problemset table | Rounded |
 | `/showcase` (also `/`) | Name, round cat photo | Stacking cards with screenshots | Rounded |
 
-Shared by all three: a cozy night-sky look in dark blue (`--bg`, `--ink`, `--accent` in `app/globals.css`), colour cat photos that turn into halftone dots on hover, a sleeping cat, project screenshots and the liquid cursor. The switcher in the bottom right moves between versions.
+Shared by all three: a dark blue night sky, a sleeping cat, project screenshots, the liquid cursor and cats rebuilt from thousands of dots (`components/CatPixels.tsx`). Near the pointer the dots become tiny cats.
+
+## Style tester
+
+The button at the bottom left switches headline style (dot matrix, editorial, futuristic, grotesk), mini cat behaviour (scatter, in place, drift) and cat colour (ice blue, real). Choices are remembered per device; a link such as `?type=serif&cats=drift&colour=real` shares one.
 
 Screenshots live in `public/work/`. Students' names are blurred in the TLEvision image; the Nether image is a drawing of the pipeline's own output.
 

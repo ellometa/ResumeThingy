@@ -76,12 +76,13 @@ export default function Cursor() {
     }
     const wake = () => (frame ||= requestAnimationFrame(draw))
 
-    const aim = (el: Element | null) => (goal = el?.closest("a, button, summary, input, label") ? HOVER : HEAD)
+    // stays small over the dot cats so it does not hide them
+    const aim = (el: Element | null) => (goal = el?.closest(".pix") ? 3 : el?.closest("a, button, summary, input, label") ? HOVER : HEAD)
     const scroll = () => (aim(document.elementFromPoint(mouse.x, mouse.y)), wake())
     const move = (e: PointerEvent) => {
       if (mouse.x < 0) trail.forEach((p) => Object.assign(p, { x: e.clientX, y: e.clientY }))
       mouse = { x: e.clientX, y: e.clientY }
-      aim(e.target as Element)
+      aim(e.target instanceof Element ? e.target : null)
       root.classList.add("liquid")
       wake()
     }

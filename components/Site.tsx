@@ -1,6 +1,6 @@
 import Link from "next/link"
 import data from "@/data/resume.json"
-import PhotoCat from "./PhotoCat"
+import CatPixels from "./CatPixels"
 import Terminal from "./Terminal"
 
 export const variants = ["contest", "terminal", "showcase"] as const
@@ -126,7 +126,6 @@ export default function Site({ variant }: { variant: Variant }) {
 
       <main id="top">
         <section className="hero">
-          <span className="crescent" aria-hidden="true" />
           <div className="hero-text">
             <h1 className="name">{data.name}</h1>
             <p className="tagline">{data.tagline}</p>
@@ -136,7 +135,7 @@ export default function Site({ variant }: { variant: Variant }) {
           {variant === "terminal" ? (
             <Terminal />
           ) : (
-            <PhotoCat src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="moon-cat" focus={[0.48, 0.5]} />
+            <CatPixels src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="hero-cat" focus={[0.48, 0.5]} />
           )}
           {variant !== "showcase" && (
             <ul className="standings">
@@ -151,7 +150,7 @@ export default function Site({ variant }: { variant: Variant }) {
         </section>
 
         {variant === "terminal" && (
-          <PhotoCat src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="side-cat" focus={[0.48, 0.5]} />
+          <CatPixels src="/cats/tabby.jpg" alt="A fluffy tabby cat with blue eyes" className="side-cat" focus={[0.48, 0.5]} />
         )}
 
         <section id="work">
@@ -222,11 +221,11 @@ export default function Site({ variant }: { variant: Variant }) {
         </section>
 
         <footer className="end">
-          <PhotoCat src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.35]} />
+          <CatPixels src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.12]} zoom={1.3} gamma={0.8} />
           <div>
             <h2>Say hello</h2>
             <Contact />
-            <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Hover a cat to see it in dots.</p>
+            <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Get close to a cat.</p>
           </div>
         </footer>
       </main>
