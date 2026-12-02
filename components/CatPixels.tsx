@@ -158,7 +158,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     /** Cuts the dots into k x k patches and gives every dot its place in that patch's cat. */
     const group = () => {
-      chosen = setting("cluster", 44)
+      chosen = setting("cluster", 12)
       // cats always keep 24 x 24 pixels; smaller sizes come from a finer dot grid (see build)
       k = Math.max(24, chosen)
       cats = []
@@ -225,7 +225,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const w = holder.clientWidth
       const h = holder.clientHeight
       if (!w || !h || !image.width) return
-      const fine = Math.min(1, setting("cluster", 44) / 24)
+      const fine = Math.min(1, setting("cluster", 12) / 24)
       cols = Math.min(168 / fine, Math.round(w / ((w < 480 ? 2.6 : SPACING) * fine)))
       rows = Math.round((cols * h) / w)
       step = w / cols
@@ -350,7 +350,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const py = pointer.y - rect.top
       const mode = root.dataset.cats || "morph"
       const colour = root.dataset.colour || "coats"
-      const reach = setting("reach", 210)
+      const reach = setting("reach", 138)
       let busy = false
       const over = px > -pad && py > -pad && px < canvas.clientWidth && py < canvas.clientHeight
       const spotGoal = !calm && over ? 1 : 0
@@ -425,7 +425,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       wake()
     }
     const tuned = () => {
-      const size = setting("cluster", 44)
+      const size = setting("cluster", 12)
       if (dots.length && size !== chosen) (size < 24 || chosen < 24 ? build(false) : (group(), upload()))
       wake()
     }

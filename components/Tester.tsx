@@ -13,7 +13,7 @@ const SLIDERS = [
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "44", reach: "210" }
+const DEFAULTS: Record<string, string> = { type: "dot", cats: "morph", colour: "coats", cluster: "12", reach: "138" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {
@@ -32,7 +32,7 @@ export default function Tester() {
     const query = new URLSearchParams(location.search)
     let saved: Record<string, string> = {}
     try {
-      saved = JSON.parse(localStorage.getItem("lab-2") || "{}")
+      saved = JSON.parse(localStorage.getItem("lab-3") || "{}")
     } catch {}
     for (const g of GROUPS) {
       const value = query.get(g.key) ?? saved[g.key]
@@ -49,7 +49,7 @@ export default function Tester() {
     const next = { ...choice, [key]: value }
     apply(next)
     try {
-      localStorage.setItem("lab-2", JSON.stringify(next))
+      localStorage.setItem("lab-3", JSON.stringify(next))
     } catch {}
   }
 
