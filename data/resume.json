@@ -255,6 +255,11 @@
         "width": 420,
         "height": 860,
         "alt": "CivilSetu home screen listing civic reports (sample data)"
+      },
+      "long": {
+        "src": "/work/long-civilsetu.jpg",
+        "width": 840,
+        "height": 2578
       }
     },
     {
