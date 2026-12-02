@@ -48,7 +48,12 @@
         "height": 687,
         "alt": "Resona landing page: your ticket works at the door, nowhere else"
       },
-      "featured": true
+      "featured": true,
+      "long": {
+        "src": "/work/long-resona.jpg",
+        "width": 1100,
+        "height": 6061
+      }
     },
     {
       "name": "Ankusha / Warden",
@@ -159,6 +164,11 @@
         "width": 1100,
         "height": 687,
         "alt": "TLEvision leaderboard, with students' names blurred"
+      },
+      "long": {
+        "src": "/work/long-tlevision.jpg",
+        "width": 1100,
+        "height": 1223
       }
     },
     {
@@ -184,6 +194,11 @@
         "width": 1100,
         "height": 687,
         "alt": "7 Weeks of CP home page with a progress tracker"
+      },
+      "long": {
+        "src": "/work/long-7weeks.jpg",
+        "width": 1100,
+        "height": 2684
       }
     },
     {

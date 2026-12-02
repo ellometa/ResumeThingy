@@ -1,6 +1,7 @@
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
 import FlowClip from "./FlowClip"
+import ScrollShot from "./ScrollShot"
 import SectionNav from "./SectionNav"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
@@ -8,6 +9,8 @@ type Project = (typeof data.projects)[number]
 
 function Shot({ p }: { p: Project }) {
   if (p.name === "Brownian") return <FlowClip />
+  const long = "long" in p ? p.long : undefined
+  if (long) return <ScrollShot src={long.src} width={long.width} height={long.height} alt={p.image.alt} />
   return (
     <figure className={p.image.height > p.image.width ? "shot tall" : "shot"}>
       <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />
