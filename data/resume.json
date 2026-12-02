@@ -78,7 +78,12 @@
         "height": 687,
         "alt": "Warden landing page: the agent proposes, the Warden decides"
       },
-      "featured": true
+      "featured": true,
+      "long": {
+        "src": "/work/long-ankusha.jpg",
+        "width": 1000,
+        "height": 7136
+      }
     },
     {
       "name": "Evolis",
@@ -108,7 +113,12 @@
         "height": 687,
         "alt": "Evolis landing page showing a milestone escrow card"
       },
-      "featured": true
+      "featured": true,
+      "long": {
+        "src": "/work/long-evolis.jpg",
+        "width": 1100,
+        "height": 1306
+      }
     },
     {
       "name": "HAL",
