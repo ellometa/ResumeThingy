@@ -238,3 +238,7 @@ main { overflow-x: clip; }
   .name, h2, .standings b, .prompt, .when, dt { background: none; -webkit-text-fill-color: currentColor; color: CanvasText; filter: none; }
   .actions .primary { border: 1px solid ButtonText; }
 }
+
+/* layout: 12px between bordered controls, 24px around bare links */
+.actions, .links { gap: 12px; }
+.contact { gap: 8px 24px; }
