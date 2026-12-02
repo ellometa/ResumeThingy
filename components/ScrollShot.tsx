@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react"
 
 type Props = { src: string; width: number; height: number; alt: string }
 
+const DRIFT = 260 // px the page scroll moves the screenshot in total
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 
 /** A full-page screenshot in a frame you can scroll yourself; the page scroll also moves it a little as the card passes. */
@@ -25,7 +26,8 @@ export default function ScrollShot({ src, width, height, alt }: Props) {
       // while the next card slides up over this one, most of the page scrolls past
       const cover = next ? clamp((vh - next.getBoundingClientRect().top) / (vh - 90)) : 0
       const p = next ? 0.25 * arrive + 0.75 * cover : arrive
-      el.scrollTop = p * (el.scrollHeight - el.clientHeight)
+      // only a gentle drift; the visitor scrolls the rest themselves
+      el.scrollTop = p * Math.min(DRIFT, el.scrollHeight - el.clientHeight)
     }
     const queue = () => { if (!queued) queued = requestAnimationFrame(place) }
     const hold = () => { manualUntil = performance.now() + 2500 }
