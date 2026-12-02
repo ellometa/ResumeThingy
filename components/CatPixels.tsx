@@ -291,7 +291,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
 
     /** Writes every dot's fixed attributes to the GPU. Runs when the picture, grouping or colour changes. */
     const upload = () => {
-      const colour = root.dataset.colour || "coats"
+      const colour = root.dataset.colour || "real"
       uploaded = `${colour}${native}`
       const isLead = (d: Dot) => d.lead && d.cat !== null
       const order = [...dots.keys()].filter((i) => !isLead(dots[i])).concat([...dots.keys()].filter((i) => isLead(dots[i])))
@@ -348,9 +348,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const rect = canvas.getBoundingClientRect()
       const px = pointer.x - rect.left
       const py = pointer.y - rect.top
-      const mode = root.dataset.cats || "morph"
-      const colour = root.dataset.colour || "coats"
-      const reach = setting("reach", 138)
+      const mode = root.dataset.cats || "scatter"
+      const colour = root.dataset.colour || "real"
+      const reach = setting("reach", 149)
       let busy = false
       const over = px > -pad && py > -pad && px < canvas.clientWidth && py < canvas.clientHeight
       const spotGoal = !calm && over ? 1 : 0
