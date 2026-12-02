@@ -20,7 +20,7 @@ html[data-type="wide"] { --head: var(--wide); --head-weight: 600; --head-track: 
 html[data-type="grotesk"] { --head: var(--grotesk); --head-weight: 700; --head-track: -0.035em; --head-scale: 1; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--bg); }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { color: var(--ink); font: 16px/1.65 var(--sans), system-ui, sans-serif; }
 a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -159,7 +159,7 @@ html.liquid, html.liquid * { cursor: none !important; }
   html { scroll-padding-top: 118px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
   .hero { min-height: 0; }
-  .hero-cat { grid-row: 1; width: min(100%, 320px); }
+  .hero-cat { grid-row: 1; width: min(100%, 360px); justify-self: center; }
   .tester { left: 10px; bottom: 58px; }
   .card { grid-template-columns: minmax(0, 1fr); padding: 18px; min-height: 0; }
   .card .shot { grid-row: 1; }

@@ -226,7 +226,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const h = holder.clientHeight
       if (!w || !h || !image.width) return
       const fine = Math.min(1, setting("cluster", 44) / 24)
-      cols = Math.min(168 / fine, Math.round(w / (SPACING * fine)))
+      cols = Math.min(168 / fine, Math.round(w / ((w < 480 ? 2.6 : SPACING) * fine)))
       rows = Math.round((cols * h) / w)
       step = w / cols
       // the canvas overhangs the photo so wandering cats are not cut off
