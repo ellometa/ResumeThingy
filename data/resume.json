@@ -1,7 +1,7 @@
 {
   "name": "Aayush Kumar Yadav",
-  "tagline": "Competitive programmer who ships.",
-  "intro": "Third-year Computer Engineering student at K.J. Somaiya School of Engineering and Joint Tech Head at CSI-KJSSE.",
+  "tagline": "I design and build interfaces for products that have to work.",
+  "intro": "Frontend for web and mobile, from a 20-screen event ticketing app to a progress tracker for a mentored cohort. I also compete in programming contests: Codeforces 1333, 4th at SPIT CodeFest.",
   "location": "Navi Mumbai, IN",
   "email": "aayush.yadav1@somaiya.edu",
   "links": [
@@ -334,5 +334,6 @@
       "where": "Ryan International School, Nerul",
       "result": "93.2%"
     }
-  ]
+  ],
+  "affiliation": "Computer Engineering at K.J. Somaiya, class of 2028. Joint Tech Head at CSI-KJSSE."
 }

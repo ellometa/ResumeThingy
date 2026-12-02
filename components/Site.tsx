@@ -73,13 +73,17 @@ function Cards() {
 
 function Contact() {
   return (
-    <p className="contact">
-      <span>{data.location}</span>
-      <a href={`mailto:${data.email}`}>{data.email}</a>
-      {data.links.map((l) => (
-        <a key={l.href} href={l.href} {...external}>{l.label}</a>
-      ))}
-    </p>
+    <>
+      <p className="actions">
+        <a className="primary" href="#work">See selected work</a>
+        <a className="secondary" href={`mailto:${data.email}`}>Email me</a>
+      </p>
+      <p className="contact">
+        {data.links.map((l) => (
+          <a key={l.href} href={l.href} {...external}>{l.label}</a>
+        ))}
+      </p>
+    </>
   )
 }
 
@@ -103,6 +107,7 @@ export default function Site() {
             <h1 className="name">{data.name}</h1>
             <p className="tagline">{data.tagline}</p>
             <p>{data.intro}</p>
+            <p className="where">{data.affiliation}</p>
             <Contact />
           </div>
           <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native />
