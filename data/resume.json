@@ -184,27 +184,6 @@
       }
     },
     {
-      "name": "Nether",
-      "summary": "Turns a code repository into a graph you can explore.",
-      "stack": [
-        "Python",
-        "GitHub API",
-        "NetworkX"
-      ],
-      "context": "SPIT Hackathon 2026",
-      "points": [
-        "I built the pipeline from GitHub repositories to a NetworkX code graph and an Obsidian vault.",
-        "CLI for remote and local-folder ingestion with benchmarking, tested on the FastAPI repository."
-      ],
-      "links": [],
-      "image": {
-        "src": "/work/nether.jpg",
-        "width": 1100,
-        "height": 687,
-        "alt": "Code graph drawn from Nether's output for the MarkupSafe repository"
-      }
-    },
-    {
       "name": "Stake&Steal",
       "summary": "An on-chain take on Split or Steal with verified players.",
       "stack": [

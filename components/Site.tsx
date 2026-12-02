@@ -1,12 +1,17 @@
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
-import Kolmogorov from "./Kolmogorov"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
 
 function Shot({ p }: { p: Project }) {
-  if (p.name === "Brownian") return <Kolmogorov />
+  if (p.name === "Brownian")
+    return (
+      <figure className="shot flow">
+        <video src="/work/kolmogorov.mp4" autoPlay muted loop playsInline aria-label="Isometric view of 2D Kolmogorov turbulence: vorticity of a forced flow as a rippling surface" />
+        <figcaption>Forced 2D Kolmogorov flow, vorticity as height</figcaption>
+      </figure>
+    )
   return (
     <figure className={p.image.height > p.image.width ? "shot tall" : "shot"}>
       <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />

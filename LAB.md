@@ -8,7 +8,7 @@ Includes: a dark blue night sky, a sleeping cat, project screenshots, the liquid
 
 The button at the bottom left switches headline style (dot matrix, editorial, futuristic, grotesk), pixel cat behaviour (in place, scatter, drift) and colour (coats, ice blue, real), with sliders for pixels per cat (`cluster`, 20 to 40 per side) and cursor reach (`reach`, in px). Choices are remembered per device; a link such as `?type=serif&cats=drift&colour=real` shares one.
 
-Screenshots live in `public/work/`. Students' names are blurred in the TLEvision image; the Nether image is a drawing of the pipeline's own output.
+Screenshots live in `public/work/`. Students' names are blurred in the TLEvision image.
 
 ## Notes
 
