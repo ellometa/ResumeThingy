@@ -140,7 +140,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     const accent = rgbOf(getComputedStyle(root).getPropertyValue("--accent").trim() || "#6fd3ff")
 
     let cols = 0, rows = 0, step = 0, pad = 0, k = 0, chosen = 0
-    let intro = 0 // 1 → 0 while the picture assembles on first load
+    let intro = 0 // 1 → 0 while the picture assembles on first load, over about a second whatever the frame rate
+    let introAt = 0
     let dots: Dot[] = []
     let cats: Cat[] = []
     let sprites: Sprite[][] = []
@@ -286,6 +287,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       if (sprites.length) group()
       upload()
       intro = assemble && !calm ? 1 : 0
+      introAt = 0
       wake()
     }
 
@@ -402,7 +404,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         gl.drawArrays(gl.POINTS, firstLead, dots.length - firstLead)
       }
       if (intro > 0) {
-        intro = Math.max(0, intro - 0.016)
+        intro = Math.max(0, intro - Math.min(0.08, (time - (introAt || time)) / 1100))
+        introAt = time
         busy = true
       }
       // the loop sleeps once every dot is home, so a still page costs nothing

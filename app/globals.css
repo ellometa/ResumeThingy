@@ -114,7 +114,6 @@ h3 { font-size: 1.15rem; }
 .shot.tall img { width: auto; height: 420px; }
 
 .card li + li { margin-top: 4px; }
-.where { font-size: 0.85rem; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
 .tags span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; font: 0.8rem var(--mono), monospace; color: var(--muted); }
 .links { display: flex; gap: 10px; margin-top: 16px; }
@@ -122,7 +121,6 @@ h3 { font-size: 1.15rem; }
 /* stacking project cards */
 .cards { list-style: none; padding: 0; display: grid; gap: 34px; }
 .card { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: center; padding: 30px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); box-shadow: var(--soft); min-height: 480px; }
-.card-no { font-family: var(--dot), var(--mono), monospace; font-weight: 800; font-variation-settings: "ROND" 100; font-size: 3.2rem; line-height: 1; color: var(--accent); }
 .card h3 { font-size: calc(clamp(1.7rem, 3.5vw, 2.4rem) * var(--head-scale)); line-height: 1.15; margin-block: 6px 10px; }
 .card-summary { color: var(--muted); margin-bottom: 12px; }
 .card ul { font-size: 0.94rem; }
@@ -138,12 +136,12 @@ h3 { font-size: 1.15rem; }
 
 .end { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 40px; padding-block: 56px 110px; margin-top: 88px; }
 .end-cat { justify-self: center; width: min(100%, 440px); aspect-ratio: 4 / 5; }
-.credits { margin-top: 28px; color: var(--muted); font-size: 0.82rem; }
+.credits { margin-top: 28px; color: color-mix(in srgb, var(--ink) 82%, var(--bg)); font-size: 0.85rem; }
 
 .cursor { position: fixed; z-index: 10; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: difference; }
 html.liquid, html.liquid * { cursor: none !important; }
 .tester { position: fixed; z-index: 6; left: 14px; bottom: 14px; display: grid; gap: 8px; justify-items: start; }
-.tester > button { color: var(--ink); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+.tester > button { color: var(--ink); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
 .tester-body { border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; max-width: 300px; max-height: calc(100svh - 160px); overflow-y: auto; }
 .tester fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 5px; }
 .tester legend { color: var(--muted); margin-bottom: 5px; }
@@ -166,7 +164,7 @@ html.liquid, html.liquid * { cursor: none !important; }
   html { scroll-padding-top: 118px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
   .hero { min-height: 0; }
-  .hero-cat { grid-row: 1; width: min(100%, 360px); justify-self: center; }
+  .hero-cat { grid-row: 1; width: min(100%, 360px, 42svh); justify-self: center; }
   .tester { left: 10px; bottom: 58px; }
   .card { grid-template-columns: minmax(0, 1fr); padding: 18px; min-height: 0; }
   .card .shot { grid-row: 1; }
@@ -176,10 +174,9 @@ html.liquid, html.liquid * { cursor: none !important; }
 }
 
 /* rainbow vapor: gradient type, iridescent card edges, a halftone haze like the photo's */
-.name, h2, .card-no, .standings b, .prompt, .when, dt {
+.name, h2, .standings b, .prompt, .when, dt {
   background: var(--vapor); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .name { filter: drop-shadow(0 0 22px rgb(255 79 216 / 0.35)); }
-.card-no { filter: drop-shadow(0 0 12px rgb(154 107 255 / 0.5)); }
 .tagline { color: var(--cyan); }
 .sky::before { mask-image: none; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.22;
@@ -198,7 +195,7 @@ li::marker { color: var(--cyan); }
 a { text-decoration-color: var(--accent); }
 :focus-visible { outline-color: var(--cyan); }
 .shot { border-color: color-mix(in srgb, var(--violet) 35%, var(--bg)); }
-.name, h2, .card-no, .standings b { width: fit-content; max-width: 100%; }
+.name, h2, .standings b { width: fit-content; max-width: 100%; }
 
 /* typography: smoothing once on the root, balanced headings, no lone last words, 60 to 75 character measure */
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -229,3 +226,4 @@ a { text-underline-position: from-font; text-decoration-thickness: from-font; }
 .contact { margin-top: 18px; font-size: 0.95rem; }
 .contact a { color: var(--muted); }
 .contact a:hover { color: var(--ink); }
+main { overflow-x: clip; }

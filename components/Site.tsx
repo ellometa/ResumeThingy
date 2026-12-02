@@ -71,12 +71,18 @@ function Cards() {
   )
 }
 
-function Contact() {
+function Contact({ closing = false }: { closing?: boolean }) {
   return (
     <>
       <p className="actions">
-        <a className="primary" href="#work">See selected work</a>
-        <a className="secondary" href={`mailto:${data.email}`}>Email me</a>
+        {closing ? (
+          <a className="primary" href={`mailto:${data.email}`}>Email me</a>
+        ) : (
+          <>
+            <a className="primary" href="#work">See selected work</a>
+            <a className="secondary" href={`mailto:${data.email}`}>Email me</a>
+          </>
+        )}
       </p>
       <p className="contact">
         {data.links.map((l) => (
@@ -175,7 +181,7 @@ export default function Site() {
           <CatPixels src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.12]} zoom={1.3} gamma={0.8} />
           <div>
             <h2>Say hello</h2>
-            <Contact />
+            <Contact closing />
             <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Get close to a cat.</p>
           </div>
         </footer>
