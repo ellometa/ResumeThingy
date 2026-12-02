@@ -44,7 +44,7 @@ function Details({ p }: { p: Project }) {
         <p className="links">
           {p.links.map((l) => (
             <a key={l.href} href={l.href} {...external}>
-              {l.label}<span className="sr"> for {p.name}</span> ↗
+              {l.label}<span className="sr"> for {p.name}</span>
             </a>
           ))}
         </p>
@@ -55,11 +55,10 @@ function Details({ p }: { p: Project }) {
 
 function Cards() {
   return (
-    <ol className="cards">
+    <ul className="cards">
       {data.projects.map((p, i) => (
         <li key={p.name} className="card" style={{ "--i": i } as React.CSSProperties}>
           <div>
-            <p className="card-no dot" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
             <p className="where">{p.context}</p>
             <h3>{p.name}</h3>
             <p className="card-summary">{p.summary}</p>
@@ -68,7 +67,7 @@ function Cards() {
           <Shot p={p} />
         </li>
       ))}
-    </ol>
+    </ul>
   )
 }
 
@@ -87,6 +86,7 @@ function Contact() {
 export default function Site() {
   return (
     <div>
+      <a className="skip" href="#work">Skip to projects</a>
       <header className="bar">
         <a href="#top" className="prompt">aayush@portfolio</a>
         <nav aria-label="Sections">

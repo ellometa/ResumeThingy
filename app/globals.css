@@ -109,14 +109,14 @@ h3 { font-size: 1.15rem; }
 /* phone-shaped captures get a phone-shaped frame instead of a letterbox */
 .shot.flow { position: relative; display: grid; place-items: center; }
 .shot.flow video { width: 100%; height: auto; aspect-ratio: 8 / 5; flex: none; }
-.shot.flow figcaption { position: absolute; left: 12px; bottom: 10px; font: 0.72rem var(--mono), monospace; color: var(--ink); background: color-mix(in srgb, var(--bg) 72%, transparent); padding: 3px 8px; border-radius: 6px; }
+.shot.flow figcaption { position: absolute; left: 12px; bottom: 10px; font: 0.8rem var(--mono), monospace; color: var(--ink); background: color-mix(in srgb, var(--bg) 72%, transparent); padding: 3px 8px; border-radius: 6px; }
 .shot.tall { aspect-ratio: auto; justify-self: center; width: fit-content; }
 .shot.tall img { width: auto; height: 420px; }
 
 .card li + li { margin-top: 4px; }
 .where { font-size: 0.85rem; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
-.tags span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; font: 0.74rem var(--mono), monospace; color: var(--muted); }
+.tags span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; font: 0.8rem var(--mono), monospace; color: var(--muted); }
 .links { display: flex; gap: 10px; margin-top: 16px; }
 
 /* stacking project cards */
@@ -199,3 +199,19 @@ a { text-decoration-color: var(--accent); }
 :focus-visible { outline-color: var(--cyan); }
 .shot { border-color: color-mix(in srgb, var(--violet) 35%, var(--bg)); }
 .name, h2, .card-no, .standings b { width: fit-content; max-width: 100%; }
+
+/* typography: smoothing once on the root, balanced headings, no lone last words, 60 to 75 character measure */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, .tagline, .card-summary { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
+.card ul, .card-summary, .hero-text p, .entry ul { max-width: 68ch; }
+.standings b, .when, dt, time { font-variant-numeric: tabular-nums; }
+a { text-underline-position: from-font; text-decoration-thickness: from-font; }
+::selection { background: rgb(255 79 216 / 0.45); color: #fff; }
+.where { font-size: 0.92rem; letter-spacing: 0.01em; color: var(--cyan); margin-bottom: 4px; }
+
+/* states and access */
+.skip { position: absolute; left: 12px; top: -64px; z-index: 20; padding: 8px 12px; border-radius: 8px; background: var(--bg); color: var(--ink); border: 1px solid var(--cyan); transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.skip:focus { top: 12px; }
+.links a, .bar nav a { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+.links a:active { transform: scale(0.98); }
