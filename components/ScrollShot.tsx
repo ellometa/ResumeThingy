@@ -54,7 +54,6 @@ export default function ScrollShot({ src, width, height, alt }: Props) {
       <div ref={frame} className="scroll-frame" tabIndex={0} role="region" aria-label={`${alt} (scrollable)`}>
         <img src={src} width={width} height={height} alt={alt} loading="lazy" style={width <= 900 ? { maxWidth: 430, margin: "0 auto" } : undefined} />
       </div>
-      <figcaption>Full page. Scroll inside it.</figcaption>
     </figure>
   )
 }
