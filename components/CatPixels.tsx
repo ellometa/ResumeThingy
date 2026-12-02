@@ -364,16 +364,16 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         // a narrow ramp: a patch is clearly dots or clearly a cat, rarely in between
         const near = calm ? 0 : 1 - ramp(reach * 0.9, reach * 0.98, Math.hypot(c.x - px, c.y - py))
         const goal = Math.max(near, ramp(1.5, 16, wandered))
-        c.awake += (goal - c.awake) * (goal > c.awake ? 0.13 : 0.055)
+        c.awake += (goal - c.awake) * (goal > c.awake ? 0.2 : 0.055)
 
         if (mode === "scatter") {
           const dx = c.x + c.ox - px, dy = c.y + c.oy - py
           const d = Math.hypot(dx, dy) || 1
-          // cats hop away only once they have fully formed
-          const push = c.awake > 0.7 ? Math.max(0, 1 - d / (reach * 0.8)) : 0
+          // cats hop away as soon as they have formed, and start early
+          const push = c.awake > 0.45 ? Math.max(0, 1 - d / (reach * 0.95)) : 0
           const angle = Math.atan2(dy, dx) + (c.seed - 0.5) * 1.2
-          c.vx = (c.vx + Math.cos(angle) * push * (2 + c.seed * 2) - c.ox * 0.01) * 0.86
-          c.vy = (c.vy + Math.sin(angle) * push * (2 + c.seed * 2) - c.oy * 0.01) * 0.86
+          c.vx = (c.vx + Math.cos(angle) * push * (3.2 + c.seed * 3) - c.ox * 0.008) * 0.88
+          c.vy = (c.vy + Math.sin(angle) * push * (3.2 + c.seed * 3) - c.oy * 0.008) * 0.88
           c.ox += c.vx
           c.oy += c.vy
         } else {
