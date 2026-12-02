@@ -258,3 +258,8 @@ main { overflow-x: clip; }
 .card .where { color: rgb(var(--hue)); }
 .card .shot { border-color: rgb(var(--hue) / 0.35); }
 .card .tags span { border-color: rgb(var(--hue) / 0.40); }
+
+/* flagship projects: a wider screenshot and more height; the rest are compact */
+.card { min-height: 380px; }
+.card.featured { grid-template-columns: 1fr 1.4fr; min-height: 540px; }
+@media (max-width: 720px) { .card, .card.featured { min-height: 0; grid-template-columns: minmax(0, 1fr); } }

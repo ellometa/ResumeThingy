@@ -52,8 +52,8 @@ function Details({ p }: { p: Project }) {
 function Cards() {
   return (
     <ul className="cards">
-      {data.projects.map((p, i) => (
-        <li key={p.name} className="card" style={{ "--i": i } as React.CSSProperties}>
+      {[...data.projects].sort((a, b) => Number("featured" in b) - Number("featured" in a)).map((p, i) => (
+        <li key={p.name} className={"featured" in p ? "card featured" : "card"} style={{ "--i": i } as React.CSSProperties}>
           <div>
             <p className="where">{p.context}</p>
             <h3>{p.name}</h3>

@@ -47,7 +47,8 @@
         "width": 414,
         "height": 800,
         "alt": "HAL's chat panel with a question about order blocks typed in"
-      }
+      },
+      "featured": true
     },
     {
       "name": "Ankusha / Warden",
@@ -100,7 +101,8 @@
         "width": 1100,
         "height": 687,
         "alt": "Resona landing page: your ticket works at the door, nowhere else"
-      }
+      },
+      "featured": true
     },
     {
       "name": "TLEvision",
@@ -127,7 +129,8 @@
         "width": 1100,
         "height": 687,
         "alt": "TLEvision leaderboard, with students' names blurred"
-      }
+      },
+      "featured": true
     },
     {
       "name": "7 Weeks of CP",
