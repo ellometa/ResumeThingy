@@ -21,60 +21,6 @@
   "resume": "/Aayush_Yadav_Resume.pdf",
   "projects": [
     {
-      "name": "HAL",
-      "summary": "A chart copilot that reads market structure and answers in plain language.",
-      "stack": [
-        "Python",
-        "FastAPI",
-        "pandas",
-        "Gemini API",
-        "JavaScript"
-      ],
-      "context": "Solo, 2026",
-      "points": [
-        "4 deterministic market-structure detectors with 33 tests; Gemini answers stream over SSE.",
-        "Chrome extension on TradingView with per-chart chat history and mid-stream cancel.",
-        "Crypto from Binance and other symbols from Yahoo Finance, cached for 60 seconds."
-      ],
-      "links": [
-        {
-          "label": "Code",
-          "href": "https://github.com/ellometa/HAL-trader"
-        }
-      ],
-      "image": {
-        "src": "/work/hal.jpg",
-        "width": 414,
-        "height": 800,
-        "alt": "HAL's chat panel with a question about order blocks typed in"
-      },
-      "featured": true
-    },
-    {
-      "name": "Ankusha / Warden",
-      "summary": "A deterministic gate between an AI agent and the actions it proposes.",
-      "stack": [
-        "Python",
-        "FastAPI",
-        "SQLite",
-        "TypeScript",
-        "Next.js"
-      ],
-      "context": "Smart India Hackathon 2026",
-      "points": [
-        "Non-LLM verifier that checks AI-agent payments against a user-signed mandate (6 checks, 32 tests).",
-        "ECDSA P-256 signing, and concurrent overspend blocked and race-tested on 8 threads.",
-        "Carried into Warden, which gates a restocking agent's proposals (43 tests)."
-      ],
-      "links": [],
-      "image": {
-        "src": "/work/ankusha-warden.jpg",
-        "width": 1100,
-        "height": 687,
-        "alt": "Warden landing page: the agent proposes, the Warden decides"
-      }
-    },
-    {
       "name": "Resona",
       "summary": "Wallet-bound event tickets with sound-based check-in.",
       "stack": [
@@ -105,57 +51,29 @@
       "featured": true
     },
     {
-      "name": "TLEvision",
-      "summary": "Progress tracker for a mentored competitive-programming cohort.",
+      "name": "Ankusha / Warden",
+      "summary": "A deterministic gate between an AI agent and the actions it proposes.",
       "stack": [
-        "Next.js",
-        "PostgreSQL",
-        "Drizzle",
-        "Tailwind CSS"
+        "Python",
+        "FastAPI",
+        "SQLite",
+        "TypeScript",
+        "Next.js"
       ],
-      "context": "CSI-KJSSE, 2026",
+      "context": "Smart India Hackathon 2026",
       "points": [
-        "Tracks 20+ juniors across Codeforces, LeetCode and AtCoder.",
-        "Leaderboards, assigned problem sets, timed contests, mentor notes and a blog on a 12-table schema."
+        "Non-LLM verifier that checks AI-agent payments against a user-signed mandate (6 checks, 32 tests).",
+        "ECDSA P-256 signing, and concurrent overspend blocked and race-tested on 8 threads.",
+        "Carried into Warden, which gates a restocking agent's proposals (43 tests)."
       ],
-      "links": [
-        {
-          "label": "Live",
-          "href": "https://tlevision.vercel.app"
-        }
-      ],
+      "links": [],
       "image": {
-        "src": "/work/tlevision.jpg",
+        "src": "/work/ankusha-warden.jpg",
         "width": 1100,
         "height": 687,
-        "alt": "TLEvision leaderboard, with students' names blurred"
+        "alt": "Warden landing page: the agent proposes, the Warden decides"
       },
       "featured": true
-    },
-    {
-      "name": "7 Weeks of CP",
-      "summary": "A 7-topic competitive programming workshop and its website.",
-      "stack": [
-        "Next.js",
-        "TypeScript"
-      ],
-      "context": "CSI-KJSSE, 2026",
-      "points": [
-        "Conducted for 100+ students, with a session and a discussion each week.",
-        "Built the site: week pages with recordings, slides, practice problems and rabbit hole sheets."
-      ],
-      "links": [
-        {
-          "label": "Live",
-          "href": "https://7weekscp.csi-kjsce.org"
-        }
-      ],
-      "image": {
-        "src": "/work/7-weeks-of-cp.jpg",
-        "width": 1100,
-        "height": 687,
-        "alt": "7 Weeks of CP home page with a progress tracker"
-      }
     },
     {
       "name": "Evolis",
@@ -184,6 +102,88 @@
         "width": 1100,
         "height": 687,
         "alt": "Evolis landing page showing a milestone escrow card"
+      },
+      "featured": true
+    },
+    {
+      "name": "HAL",
+      "summary": "A chart copilot that reads market structure and answers in plain language.",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "pandas",
+        "Gemini API",
+        "JavaScript"
+      ],
+      "context": "Solo, 2026",
+      "points": [
+        "4 deterministic market-structure detectors with 33 tests; Gemini answers stream over SSE.",
+        "Chrome extension on TradingView with per-chart chat history and mid-stream cancel.",
+        "Crypto from Binance and other symbols from Yahoo Finance, cached for 60 seconds."
+      ],
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/ellometa/HAL-trader"
+        }
+      ],
+      "image": {
+        "src": "/work/hal.jpg",
+        "width": 414,
+        "height": 800,
+        "alt": "HAL's chat panel with a question about order blocks typed in"
+      }
+    },
+    {
+      "name": "TLEvision",
+      "summary": "Progress tracker for a mentored competitive-programming cohort.",
+      "stack": [
+        "Next.js",
+        "PostgreSQL",
+        "Drizzle",
+        "Tailwind CSS"
+      ],
+      "context": "CSI-KJSSE, 2026",
+      "points": [
+        "Tracks 20+ juniors across Codeforces, LeetCode and AtCoder.",
+        "Leaderboards, assigned problem sets, timed contests, mentor notes and a blog on a 12-table schema."
+      ],
+      "links": [
+        {
+          "label": "Live",
+          "href": "https://tlevision.vercel.app"
+        }
+      ],
+      "image": {
+        "src": "/work/tlevision.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "TLEvision leaderboard, with students' names blurred"
+      }
+    },
+    {
+      "name": "7 Weeks of CP",
+      "summary": "A 7-topic competitive programming workshop and its website.",
+      "stack": [
+        "Next.js",
+        "TypeScript"
+      ],
+      "context": "CSI-KJSSE, 2026",
+      "points": [
+        "Conducted for 100+ students, with a session and a discussion each week.",
+        "Built the site: week pages with recordings, slides, practice problems and rabbit hole sheets."
+      ],
+      "links": [
+        {
+          "label": "Live",
+          "href": "https://7weekscp.csi-kjsce.org"
+        }
+      ],
+      "image": {
+        "src": "/work/7-weeks-of-cp.jpg",
+        "width": 1100,
+        "height": 687,
+        "alt": "7 Weeks of CP home page with a progress tracker"
       }
     },
     {
