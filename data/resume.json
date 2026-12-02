@@ -294,11 +294,11 @@
   ],
   "skills": {
     "Languages": "C++, C, Python, TypeScript, JavaScript, Go, Julia, Dart, SQL, Solidity",
-    "Frontend & Mobile": "React, Next.js, Expo, Flutter, Vite, Tailwind CSS, D3.js, Chrome Extensions",
-    "Backend & Data": "Express.js, Gin, FastAPI, Hono, Drizzle, PostgreSQL, Supabase, SQLite, MongoDB",
-    "AI & Scientific": "Gemini API, Ollama, scikit-learn, OpenCV, MediaPipe, NumPy, pandas, Manim",
-    "Web3": "Foundry, Hardhat, OpenZeppelin, ethers.js, viem, wagmi, World ID, ENS, Arkiv",
-    "Tools": "Git, Linux, GitHub Actions, Vercel, pytest, OpenGL"
+    "Frontend & Mobile": "React, Next.js, React Native, Expo, Flutter, Vite, React Router, Tailwind CSS, shadcn/ui, Radix UI, TanStack Query, Recharts, D3.js, WebGL, Web Audio API, Chrome Extensions",
+    "Backend & Data": "Node.js, Express.js, Gin, FastAPI, Hono, Zod, REST, SSE, Drizzle, Prisma, PostgreSQL, Supabase, SQLite, MongoDB, Neo4j, ChromaDB",
+    "AI & Scientific": "Gemini API, Ollama, sentence-transformers, tree-sitter, NetworkX, scikit-learn, OpenCV, MediaPipe, NumPy, pandas, Manim",
+    "Web3": "Foundry, Hardhat, OpenZeppelin, Pyth Entropy, ethers.js, viem, wagmi, RainbowKit, World ID, ENS, Arkiv",
+    "Tools": "Git, Linux, Docker, GitHub Actions, Vercel, pytest, Vitest, Playwright, OpenGL"
   },
   "achievements": [
     {
