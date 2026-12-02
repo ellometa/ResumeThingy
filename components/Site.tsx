@@ -1,17 +1,13 @@
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
+import FlowClip from "./FlowClip"
+import SectionNav from "./SectionNav"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
 
 function Shot({ p }: { p: Project }) {
-  if (p.name === "Brownian")
-    return (
-      <figure className="shot flow">
-        <video src="/work/kolmogorov.mp4" autoPlay muted loop playsInline aria-label="Isometric view of 2D Kolmogorov turbulence: vorticity of a forced flow as a rippling surface" />
-        <figcaption>Forced 2D Kolmogorov flow, vorticity as height</figcaption>
-      </figure>
-    )
+  if (p.name === "Brownian") return <FlowClip />
   return (
     <figure className={p.image.height > p.image.width ? "shot tall" : "shot"}>
       <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />
@@ -99,12 +95,14 @@ export default function Site() {
       <a className="skip" href="#work">Skip to projects</a>
       <header className="bar">
         <a href="#top" className="prompt">aayush@portfolio</a>
-        <nav aria-label="Sections">
-          <a href="#work">work</a>
-          <a href="#experience">experience</a>
-          <a href="#skills">skills</a>
-          <a href={data.resume} {...external}>resume</a>
-        </nav>
+        <SectionNav
+          items={[
+            { href: "#work", label: "work" },
+            { href: "#experience", label: "experience" },
+            { href: "#skills", label: "skills" },
+            { href: data.resume, label: "resume", external: true },
+          ]}
+        />
       </header>
 
       <main id="top">

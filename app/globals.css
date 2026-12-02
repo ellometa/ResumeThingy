@@ -228,3 +228,13 @@ a { text-underline-position: from-font; text-decoration-thickness: from-font; }
 .contact a { color: var(--muted); }
 .contact a:hover { color: var(--ink); }
 main { overflow-x: clip; }
+
+/* accessibility: pause control, current section, and system colours for the gradient type */
+.clip-toggle { position: absolute; right: 12px; bottom: 10px; min-height: 36px; padding: 4px 12px; border-radius: 8px; font: 600 0.8rem var(--mono), monospace; color: var(--ink); cursor: pointer;
+  background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid color-mix(in srgb, var(--violet) 55%, var(--bg)); }
+.clip-toggle:hover { border-color: var(--cyan); }
+.bar nav a[aria-current="location"] { color: var(--ink); border-color: var(--accent); }
+@media (forced-colors: active) {
+  .name, h2, .standings b, .prompt, .when, dt { background: none; -webkit-text-fill-color: currentColor; color: CanvasText; filter: none; }
+  .actions .primary { border: 1px solid ButtonText; }
+}
