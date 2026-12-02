@@ -100,6 +100,9 @@ h3 { font-size: 1.15rem; }
 .shot { aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--bg) 70%, black); border: 1px solid var(--line); }
 .shot img { width: 100%; height: 100%; object-fit: contain; }
 /* phone-shaped captures get a phone-shaped frame instead of a letterbox */
+.shot.flow { position: relative; display: grid; place-items: center; }
+.shot.flow canvas { width: 100%; height: auto; aspect-ratio: 1; flex: none; } /* square field, cropped to the frame */
+.shot.flow figcaption { position: absolute; left: 12px; bottom: 10px; font: 0.72rem var(--mono), monospace; color: var(--ink); background: color-mix(in srgb, var(--bg) 72%, transparent); padding: 3px 8px; border-radius: 6px; }
 .shot.tall { aspect-ratio: auto; justify-self: center; width: fit-content; }
 .shot.tall img { width: auto; height: 420px; }
 

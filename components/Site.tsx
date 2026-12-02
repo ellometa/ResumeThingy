@@ -1,10 +1,12 @@
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
+import Kolmogorov from "./Kolmogorov"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
 
 function Shot({ p }: { p: Project }) {
+  if (p.name === "Brownian") return <Kolmogorov />
   return (
     <figure className={p.image.height > p.image.width ? "shot tall" : "shot"}>
       <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />
