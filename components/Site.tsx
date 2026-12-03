@@ -1,11 +1,16 @@
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
+import FitTitle from "./FitTitle"
 import FlowClip from "./FlowClip"
 import ScrollShot from "./ScrollShot"
 import SectionNav from "./SectionNav"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
+
+const now = data.experience[0]
+const sorted = [...data.projects].sort((a, b) => Number("featured" in b) - Number("featured" in a))
+const live = data.projects.filter((p) => p.links.some((l) => l.label === "Live")).length
 
 function Shot({ p }: { p: Project }) {
   if (p.name === "Brownian") return <FlowClip />
@@ -18,77 +23,37 @@ function Shot({ p }: { p: Project }) {
   )
 }
 
-function SleepingCat() {
+function Projects() {
   return (
-    <svg className="sleeper" viewBox="0 0 120 66" aria-hidden="true">
-      <path className="fur" d="M14 60C6 44 18 22 46 22c10 0 18 3 24 8l4-18 12 11c4-1 8-1 12 0l12-11 2 22c5 7 6 17 0 26z" />
-      <path className="line" d="M78 42q5 5 10 0M98 42q5 5 10 0M91 50q3 3 6 0" />
-      <path className="tail" d="M20 58c14 8 40 4 46-6" />
-      <text x="40" y="16">z</text>
-      <text x="52" y="8">z</text>
-    </svg>
-  )
-}
-
-function Details({ p }: { p: Project }) {
-  return (
-    <>
-      <ul>
-        {p.points.map((t) => <li key={t}>{t}</li>)}
-      </ul>
-      <p className="tags">
-        {p.stack.map((s) => <span key={s}>{s}</span>)}
-      </p>
-      {p.links.length > 0 && (
-        <p className="links">
-          {p.links.map((l) => (
-            <a key={l.href} href={l.href} {...external}>
-              {l.label}<span className="sr"> for {p.name}</span>
-            </a>
-          ))}
-        </p>
-      )}
-    </>
-  )
-}
-
-function Cards() {
-  return (
-    <ul className="cards">
-      {[...data.projects].sort((a, b) => Number("featured" in b) - Number("featured" in a)).map((p, i) => (
-        <li key={p.name} className={"featured" in p ? "card featured" : "card"} style={{ "--i": i } as React.CSSProperties}>
-          <div>
-            <p className="where">{p.context}</p>
-            <h3>{p.name}</h3>
-            <p className="card-summary">{p.summary}</p>
-            <Details p={p} />
+    <ul className="work">
+      {sorted.map((p, i) => (
+        <li key={p.name} className={"featured" in p ? "panel proj featured" : "panel proj"} style={{ "--i": i } as React.CSSProperties}>
+          <p className="ph-h"><span className="led" aria-hidden="true" />{p.context}</p>
+          <div className="proj-body">
+            <div className="proj-text">
+              <h3>{p.name}</h3>
+              <p className="proj-summary">{p.summary}</p>
+              <ul className="points">
+                {p.points.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+              <p className="chips">
+                {p.stack.map((s) => <span key={s}>{s}</span>)}
+              </p>
+              {p.links.length > 0 && (
+                <p className="proj-links">
+                  {p.links.map((l) => (
+                    <a key={l.href} href={l.href} {...external}>
+                      {l.label}<span className="sr"> for {p.name}</span>
+                    </a>
+                  ))}
+                </p>
+              )}
+            </div>
+            <div className="proj-shot"><Shot p={p} /></div>
           </div>
-          <Shot p={p} />
         </li>
       ))}
     </ul>
-  )
-}
-
-function Contact({ closing = false }: { closing?: boolean }) {
-  return (
-    <>
-      <p className="actions">
-        {closing ? (
-          <a className="primary" href={`mailto:${data.email}`}>Email me</a>
-        ) : (
-          <>
-            <a className="primary" href="#work">See selected work</a>
-            <a className="secondary" href={`mailto:${data.email}`}>Email me</a>
-          </>
-        )}
-      </p>
-      <p className="contact">
-        {data.links.map((l) => (
-          <a key={l.href} href={l.href} {...external}>{l.label}</a>
-        ))}
-      </p>
-    </>
   )
 }
 
@@ -96,99 +61,137 @@ export default function Site() {
   return (
     <div>
       <a className="skip" href="#work">Skip to projects</a>
-      <header className="bar">
-        <a href="#top" className="prompt">aayush@portfolio</a>
-        <SectionNav
-          items={[
-            { href: "#work", label: "work" },
-            { href: "#experience", label: "experience" },
-            { href: "#skills", label: "skills" },
-            { href: data.resume, label: "resume", external: true },
-          ]}
-        />
+      <header className="top">
+        <div className="wrap bar">
+          <a href="#top" className="mark">Aayush Yadav</a>
+          <SectionNav
+            items={[
+              { href: "#work", label: "Work" },
+              { href: "#experience", label: "Experience" },
+              { href: "#skills", label: "Skills" },
+              { href: "#contact", label: "Contact" },
+              { href: data.resume, label: "Resume", external: true },
+            ]}
+          />
+          <a className="btn" href={`mailto:${data.email}`}>Email me</a>
+        </div>
       </header>
+      <div className="strip">
+        <div className="wrap">
+          <span><b>base</b> {data.location}</span>
+          <span><b>study</b> B.Tech Computer Engineering, KJSSE, 2028</span>
+          <span className="r">
+            {data.links.map((l) => <a key={l.href} href={l.href} {...external}>{l.label} ↗</a>)}
+          </span>
+        </div>
+      </div>
 
       <main id="top">
         <section className="hero">
-          <div className="hero-text">
-            <h1 className="name">{data.name}</h1>
-            <p className="tagline">{data.tagline}</p>
-            <p>{data.intro}</p>
-            <p className="where">{data.affiliation}</p>
-            <Contact />
+          <div className="hero-l">
+            <div className="hero-t">
+              <FitTitle max={116}>Aayush<br />Kumar<br />Yadav</FitTitle>
+              <p className="tagline rise">{data.tagline}</p>
+            </div>
+            <div className="hero-b">
+              <p className="status rise"><i aria-hidden="true" />now: {now.title}, {now.org}</p>
+              <p className="lede rise">{data.intro}</p>
+              <p className="cta rise">
+                <a className="btn primary" href="#work">See selected work</a>
+                <a className="textlink" href={`mailto:${data.email}`}>Email me <span aria-hidden="true">›</span></a>
+              </p>
+            </div>
           </div>
-          <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native />
+          <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} />
         </section>
 
-        <section id="work">
-          <SleepingCat />
-          <h2>Selected work</h2>
-          <Cards />
-        </section>
-
-        <section>
-          <h2>Standings</h2>
-          <ul className="standings">
-            {data.achievements.map((a) => (
-              <li key={a.text}>
-                <b className="dot">{a.tag}</b>
-                <span>{a.text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="experience">
-          <h2>Experience</h2>
-          {data.experience.map((e) => (
-            <article key={e.org} className="entry">
-              <p className="when">{e.period}</p>
+        <div className="wrap">
+          <section id="work" className="section">
+            <div className="section-h">
               <div>
-                <h3>{e.title}</h3>
-                <p className="org">{e.org}</p>
-                {e.stack && <p className="org">{e.stack}</p>}
-                {e.points.length > 0 && <ul>{e.points.map((t) => <li key={t}>{t}</li>)}</ul>}
+                <h2 className="dot">Selected work</h2>
+                <p>Hackathons, club work and solo builds. Frontend first, with the backend where the project needed one.</p>
               </div>
-            </article>
-          ))}
-        </section>
+              <dl className="stats">
+                <div><dt>projects</dt><dd>{data.projects.length}</dd></div>
+                <div><dt>live sites</dt><dd>{live}</dd></div>
+              </dl>
+            </div>
+            <Projects />
+          </section>
 
-        <section id="skills">
-          <h2>Skills</h2>
-          <dl>
-            {Object.entries(data.skills).map(([k, v]) => (
-              <div key={k} className="entry">
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <section className="section">
+            <div className="section-h"><h2 className="dot">Standings</h2></div>
+            <ul className="standings">
+              {data.achievements.map((a) => (
+                <li key={a.tag} className="panel">
+                  <b className="dot">{a.tag}</b>
+                  <span>{a.text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <section>
-          <h2>Education</h2>
-          {data.education.map((e) => (
-            <article key={e.what} className="entry">
-              <p className="when">{e.result}</p>
-              <div>
-                <h3>{e.what}</h3>
-                <p className="org">{e.where}</p>
-              </div>
-            </article>
-          ))}
-        </section>
+          <section id="experience" className="section">
+            <div className="section-h"><h2 className="dot">Experience</h2></div>
+            <div className="panel rows">
+              {data.experience.map((e) => (
+                <article key={e.org} className="row">
+                  <p className="when">{e.period}</p>
+                  <div>
+                    <h3>{e.title}</h3>
+                    <p className="org">{e.org}</p>
+                    {e.stack && <p className="org">{e.stack}</p>}
+                    {e.points.length > 0 && <ul className="points">{e.points.map((t) => <li key={t}>{t}</li>)}</ul>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
-        <footer className="end">
-          <CatPixels src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.12]} zoom={1.3} gamma={0.8} />
-          <div>
-            <h2>Say hello</h2>
-            <Contact closing />
-            <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Get close to a cat.</p>
+          <section id="skills" className="section">
+            <div className="section-h"><h2 className="dot">Skills</h2></div>
+            <dl className="panel rows skills">
+              {Object.entries(data.skills).map(([k, v]) => (
+                <div key={k} className="row">
+                  <dt className="when">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="section">
+            <div className="section-h"><h2 className="dot">Education</h2></div>
+            <div className="panel rows">
+              {data.education.map((e) => (
+                <article key={e.what} className="row">
+                  <p className="when">{e.result}</p>
+                  <div>
+                    <h3>{e.what}</h3>
+                    <p className="org">{e.where}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <footer id="contact" className="end">
+          <div className="wrap end-grid">
+            <div>
+              <h2 className="dot">Say hello</h2>
+              <p className="lede">{data.affiliation}</p>
+              <p className="cta">
+                <a className="btn primary" href={`mailto:${data.email}`}>Email me</a>
+                {data.links.map((l) => <a key={l.href} className="textlink" href={l.href} {...external}>{l.label} <span aria-hidden="true">↗</span></a>)}
+              </p>
+              <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Get close to a cat.</p>
+            </div>
+            <CatPixels src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.12]} zoom={1.3} gamma={0.8} />
           </div>
         </footer>
       </main>
-
-      <div className="sky" aria-hidden="true" />
     </div>
   )
 }

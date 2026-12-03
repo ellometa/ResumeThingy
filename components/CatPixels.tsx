@@ -88,9 +88,9 @@ type Dot = {
   x: number; y: number; tone: number; mask: number; rgb: number[]
   cat: Cat | null; tx: number; ty: number; code: string; paint: number[]; lead: boolean; delay: number
 }
-type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean }
+type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number] }
 
-export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false }: Props) {
+export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52] }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
   const [fx, fy] = focus
@@ -273,7 +273,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             }
           }
           const sharp = Math.min(1, Math.max(0, lum[at] + (lum[at] - sum / n) * 1.3))
-          const mask = 1 - ramp(0.37, 0.52, Math.hypot((i + 0.5) / cols - 0.5, (j + 0.5) / rows - 0.5))
+          const mask = 1 - ramp(vignette[0], vignette[1], Math.hypot((i + 0.5) / cols - 0.5, (j + 0.5) / rows - 0.5))
           dots.push({
             x: pad + (i + 0.5) * step,
             y: pad + (j + 0.5) * step,
@@ -462,7 +462,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       removeEventListener("lab", tuned)
       cancelAnimationFrame(frame)
     }
-  }, [src, fx, fy, zoom, gamma, native])
+  }, [src, fx, fy, zoom, gamma, native, vignette[0], vignette[1]])
 
   return (
     <div ref={box} className={`pix ${className}`} role="img" aria-label={alt}>

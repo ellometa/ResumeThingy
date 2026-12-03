@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 
 const GROUPS = [
-  { key: "type", label: "Headlines", options: [["dot", "Dot matrix"], ["serif", "Editorial"], ["wide", "Futuristic"], ["grotesk", "Grotesk"]] },
+  { key: "work", label: "Project layout", options: [["mixed", "Flagships + grid"], ["stack", "Stacked"], ["grid", "Grid"]] },
   { key: "cats", label: "Pixel cats", options: [["morph", "In place"], ["scatter", "Scatter"], ["drift", "Drift"]] },
   { key: "colour", label: "Colour", options: [["coats", "Coats"], ["ice", "Ice blue"], ["real", "Real"]] },
 ] as const
@@ -13,7 +13,7 @@ const SLIDERS = [
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { type: "dot", cats: "scatter", colour: "real", cluster: "12", reach: "149" }
+const DEFAULTS: Record<string, string> = { work: "mixed", cats: "scatter", colour: "real", cluster: "12", reach: "149" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {
@@ -28,11 +28,11 @@ export default function Tester() {
 
   useEffect(() => {
     const next = { ...DEFAULTS }
-    // ?type=serif&cats=morph&colour=real shares an exact combination
+    // ?work=grid&cats=morph&colour=real shares an exact combination
     const query = new URLSearchParams(location.search)
     let saved: Record<string, string> = {}
     try {
-      saved = JSON.parse(localStorage.getItem("lab-4") || "{}")
+      saved = JSON.parse(localStorage.getItem("lab-5") || "{}")
     } catch {}
     for (const g of GROUPS) {
       const value = query.get(g.key) ?? saved[g.key]
@@ -49,7 +49,7 @@ export default function Tester() {
     const next = { ...choice, [key]: value }
     apply(next)
     try {
-      localStorage.setItem("lab-4", JSON.stringify(next))
+      localStorage.setItem("lab-5", JSON.stringify(next))
     } catch {}
   }
 
@@ -78,7 +78,7 @@ export default function Tester() {
         </div>
       )}
       <button type="button" aria-expanded={open} aria-controls="tester" onClick={() => setOpen(!open)}>
-        {open ? "close" : "✦ tune cats"}
+        {open ? "close" : "✦ tune page"}
       </button>
     </div>
   )
