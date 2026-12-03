@@ -64,14 +64,13 @@ export default function Site() {
       <a className="skip" href="#work">Skip to projects</a>
       <header className="top">
         <div className="wrap bar">
-          <a href="#top" className="mark">Aayush Yadav</a>
+          <a href="#top" className="mark" aria-label="Aayush Yadav, top of page">AY</a>
           <SectionNav
             items={[
               { href: "#work", label: "Work" },
               { href: "#experience", label: "Experience" },
               { href: "#skills", label: "Skills" },
               { href: "#contact", label: "Contact" },
-              { href: data.resume, label: "Resume", external: true },
             ]}
           />
           <a className="btn" href={`mailto:${data.email}`}>Email me</a>
@@ -95,11 +94,10 @@ export default function Site() {
               <p className="tagline rise">{data.tagline}</p>
             </div>
             <div className="hero-b">
-              <p className="status rise"><i aria-hidden="true" />now: {now.title}, {now.org}</p>
-              <p className="lede rise">{data.intro}</p>
+              <p className="status rise"><i aria-hidden="true" />{now.title} at {now.org}</p>
               <p className="cta rise">
                 <a className="btn primary" href="#work">See selected work</a>
-                <a className="textlink" href={`mailto:${data.email}`}>Email me <span aria-hidden="true">›</span></a>
+                <a className="textlink" href={data.resume} {...external}>Resume <span aria-hidden="true">↗</span></a>
               </p>
             </div>
           </div>

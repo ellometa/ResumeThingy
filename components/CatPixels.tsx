@@ -158,6 +158,10 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     let cols = 0, rows = 0, step = 0, pad = 0, k = 0, chosen = 0
     let intro = 0 // 1 → 0 while the picture assembles on first load, over about a second whatever the frame rate
     let introAt = 0
+    // render quality: 0 full, 1 lighter, 2 lightest. Weak machines start lighter; a slow animation steps it down.
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+    let tier = (navigator.hardwareConcurrency || 8) <= 4 || (memory !== undefined && memory <= 4) ? 1 : 0
+    let slow = 0, wasBusy = false, prevDraw = 0
     let dots: Dot[] = []
     let cats: Cat[] = []
     let sprites: Sprite[][] = []
@@ -244,12 +248,12 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const h = holder.clientHeight
       if (!w || !h || !image.width) return
       const fine = Math.min(1, setting("cluster", 12) / 24)
-      cols = Math.min(168 / fine, Math.round(w / ((w < 480 ? 2.6 : SPACING) * fine)))
+      cols = Math.min([168 / fine, 250, 190][tier], Math.round(w / ((w < 480 ? 2.6 : SPACING) * fine)))
       rows = Math.round((cols * h) / w)
       step = w / cols
       // the canvas overhangs the photo so wandering cats are not cut off
-      pad = Math.round(w * 0.22)
-      const dpr = Math.min(devicePixelRatio, 2)
+      pad = Math.round(w * [0.22, 0.16, 0.12][tier])
+      const dpr = Math.min(devicePixelRatio, [2, 1.5, 1][tier])
       canvas.style.inset = `${-pad}px`
       canvas.style.width = `${w + pad * 2}px`
       canvas.style.height = `${h + pad * 2}px`
@@ -413,6 +417,15 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       // offscreen canvases do nothing, and 120 Hz screens are held to 60 draws a second
       if (!visible) return
       if (time - last < 15) return wake()
+      // frames that stay slow while things move mean the GPU is struggling: drop one quality step
+      if (wasBusy && prevDraw) slow = time - prevDraw > 34 ? slow + 1 : Math.max(0, slow - 1)
+      prevDraw = time
+      if (slow > 24 && tier < 2) {
+        tier++
+        slow = 0
+        build(false)
+        return wake()
+      }
       last = time
       const rect = canvas.getBoundingClientRect()
       const px = pointer.x - rect.left
@@ -476,6 +489,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         busy = true
       }
       // the loop sleeps once every dot is home, so a still page costs nothing
+      wasBusy = busy
       if (busy) wake()
     }
     const seen = new IntersectionObserver(([e]) => {
