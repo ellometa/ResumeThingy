@@ -25,7 +25,7 @@ export default function Cursor() {
     let frame = 0
 
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio, 2)
+      const dpr = 1
       canvas.width = innerWidth * dpr
       canvas.height = innerHeight * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

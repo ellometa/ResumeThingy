@@ -155,10 +155,10 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     const uSpot = uni("spot"), uReach = uni("reach"), uIntro = uni("intro"), uPointer = uni("pointer")
     const accent = rgbOf(getComputedStyle(root).getPropertyValue("--accent").trim() || "#6fd3ff")
 
-    let cols = 0, rows = 0, step = 0, pad = 0, k = 0, chosen = 0
+    let cols = 0, rows = 0, step = 0, unit = 0, pad = 0, k = 0, chosen = 0
     let intro = 0 // 1 → 0 while the picture assembles on first load, over about a second whatever the frame rate
     let introAt = 0
-    // render quality: 0 full, 1 lighter, 2 lightest. Weak machines start lighter; a slow animation steps it down.
+    // render quality: 0 light (the default), 1 lighter, 2 lightest. Weak machines start at 1; a slow animation steps it down.
     const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
     let tier = (navigator.hardwareConcurrency || 8) <= 4 || (memory !== undefined && memory <= 4) ? 1 : 0
     let slow = 0, wasBusy = false, prevDraw = 0
@@ -200,7 +200,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           const sprite = set[(column + line * 2) % set.length]
           const sn = sprite.n
           const n = sn
-          const side = k * step * 1.3
+          const side = k * unit * 1.3
           const cat: Cat = {
             x: (members[0].x + members[members.length - 1].x) / 2,
             y: (members[0].y + members[members.length - 1].y) / 2,
@@ -248,12 +248,14 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const h = holder.clientHeight
       if (!w || !h || !image.width) return
       const fine = Math.min(1, setting("cluster", 12) / 24)
-      cols = Math.min([168 / fine, 250, 190][tier], Math.round(w / ((w < 480 ? 2.6 : SPACING) * fine)))
+      cols = Math.min([200, 160, 120][tier], Math.round(w / ((w < 480 ? 2.6 : SPACING) * fine)))
       rows = Math.round((cols * h) / w)
       step = w / cols
+      // cats keep their size however coarse the dot grid is
+      unit = Math.min(step, SPACING * fine * 1.4)
       // the canvas overhangs the photo so wandering cats are not cut off
-      pad = Math.round(w * [0.22, 0.16, 0.12][tier])
-      const dpr = Math.min(devicePixelRatio, [2, 1.5, 1][tier])
+      pad = Math.round(w * [0.14, 0.1, 0.08][tier])
+      const dpr = Math.min(devicePixelRatio, [1.25, 1, 1][tier])
       canvas.style.inset = `${-pad}px`
       canvas.style.width = `${w + pad * 2}px`
       canvas.style.height = `${h + pad * 2}px`
@@ -416,7 +418,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       frame = 0
       // offscreen canvases do nothing, and 120 Hz screens are held to 60 draws a second
       if (!visible) return
-      if (time - last < 15) return wake()
+      if (time - last < 22) return wake()
       // frames that stay slow while things move mean the GPU is struggling: drop one quality step
       if (wasBusy && prevDraw) slow = time - prevDraw > 34 ? slow + 1 : Math.max(0, slow - 1)
       prevDraw = time
