@@ -35,20 +35,27 @@ function Tile({ name, copy = false }: { name: string; copy?: boolean }) {
   )
 }
 
-/** One drifting strip of logos per skill group; Julia and C++ lead the first. */
+// six resume groups folded into three strips
+const STRIPS: { label: string; groups: (keyof typeof data.skills)[] }[] = [
+  { label: "Languages", groups: ["Languages"] },
+  { label: "Interfaces", groups: ["Frontend & Mobile", "Web3"] },
+  { label: "Systems, data and AI", groups: ["Backend & Data", "AI & Scientific", "Tools"] },
+]
+
+/** Three drifting strips of logos; Julia and C++ lead the first. */
 export default function SkillStrips() {
   return (
     <div className="strips">
-      {Object.entries(data.skills).map(([group, list], g) => {
-        const names = order(list.split(", "))
+      {STRIPS.map(({ label, groups }, g) => {
+        const names = order([...new Set(groups.flatMap((k) => data.skills[k].split(", ")))])
         // short lists repeat so a strip always fills the width and the loop has no gap
         const reps = Math.max(1, Math.ceil(16 / names.length))
         const shown = Array.from({ length: reps }, (_, r) => names.map((n) => ({ n, copy: r > 0 }))).flat()
         return (
-          <div key={group} className="strip-skill" style={{ "--dur": `${34 + names.length * 2}s`, "--dir": g % 2 ? "reverse" : "normal" } as React.CSSProperties}>
-            <p className="strip-label">{group}</p>
+          <div key={label} className="strip-skill" style={{ "--dur": `${Math.round((shown.length * 128) / 55)}s`, "--dir": g % 2 ? "reverse" : "normal" } as React.CSSProperties}>
+            <p className="strip-label">{label}</p>
             <div className="track-wrap">
-              <ul className="track" aria-label={group}>
+              <ul className="track" aria-label={label}>
                 {shown.map((t, i) => <Tile key={i} name={t.n} copy={t.copy} />)}
               </ul>
               <ul className="track" aria-hidden="true">
