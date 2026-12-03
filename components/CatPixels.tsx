@@ -366,7 +366,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         const k2 = 0.3 + lum * 0.9
         return accent.map((a) => a * k2)
       }
-      // average brightness of each cat's body (outline excluded); the very dark ones get a white outline
+      // average brightness of each cat's body (outline excluded); the very dark ones get a rim in their own hue
       const body = new Map<number, [number, number]>()
       for (const d of dots) {
         if (!isLead(d) || d.edge) continue
@@ -399,8 +399,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         let pr = 0, pg = 0, pb = 0
         if (isLead(d)) {
           ;[pr, pg, pb] = paintOf(d, c!, colour)
-          // a cat whose body comes out very dark gets a white outline so it still reads on the dark page
-          if (d.edge && dark.get(c!.index)) [pr, pg, pb] = [1, 1, 1]
+          // a very dark cat gets a rim in its own full-strength hue, so it reads on the dark page without a white line
+          if (d.edge && dark.get(c!.index)) [pr, pg, pb] = colour === "coats" ? RAINBOW[c!.coat % RAINBOW.length] : colour === "real" ? c!.rgb : accent
         }
         const kind = !c || d.code === "." ? 0 : d.code === "+" ? 1 : 2
         data.set([d.x, d.y, r, g, b, size, d.tx, d.ty, d.delay, c ? c.index : -1, pr, pg, pb, kind, i], slot * STRIDE)
