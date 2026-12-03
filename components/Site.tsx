@@ -11,6 +11,9 @@ type Project = (typeof data.projects)[number]
 
 const now = data.experience[0]
 const sorted = [...data.projects].sort((a, b) => Number("featured" in b) - Number("featured" in a))
+// the address is shown spelled out, never as a link, so scrapers pass it by
+const [local, domain] = data.email.split("@")
+const mail = `${local} [at] ${domain.replaceAll(".", " [dot] ")}`
 const live = data.projects.filter((p) => p.links.some((l) => l.label === "Live")).length
 
 function Shot({ p }: { p: Project }) {
@@ -64,7 +67,7 @@ export default function Site() {
       <a className="skip" href="#work">Skip to projects</a>
       <header className="top">
         <div className="wrap bar">
-          <a href="#top" className="mark" aria-label="Aayush Yadav, top of page">AY</a>
+          <a href="#top" className="mark">ellometa@aayushyadav</a>
           <SectionNav
             items={[
               { href: "#work", label: "Work" },
@@ -73,13 +76,12 @@ export default function Site() {
               { href: "#contact", label: "Contact" },
             ]}
           />
-          <a className="btn" href={`mailto:${data.email}`}>Email me</a>
         </div>
       </header>
       <div className="strip">
         <div className="wrap">
-          <span><b>base</b> {data.location}</span>
-          <span><b>study</b> B.Tech Computer Engineering, KJSSE, 2028</span>
+          <span><b>base</b> Mumbai</span>
+          <span><b>codeforces</b> {data.achievements[0].tag}</span>
           <span className="r">
             {data.links.map((l) => <a key={l.href} href={l.href} {...external}>{l.label} ↗</a>)}
           </span>
@@ -147,8 +149,8 @@ export default function Site() {
             <div>
               <h2 className="dot">Say hello</h2>
               <p className="lede">{data.affiliation}</p>
+              <p className="mail">{mail}</p>
               <p className="cta">
-                <a className="btn primary" href={`mailto:${data.email}`}>Email me</a>
                 {data.links.map((l) => <a key={l.href} className="textlink" href={l.href} {...external}>{l.label} <span aria-hidden="true">↗</span></a>)}
               </p>
               <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Get close to a cat.</p>
