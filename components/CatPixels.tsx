@@ -161,11 +161,12 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     // render quality: 0 is the full render; only a run of slow frames steps it down
     let tier = 0
     let slow = 0, wasBusy = false, prevDraw = 0
+    let rectCache: DOMRect | null = null, rectAt = 0, rectDirty = true
     let dots: Dot[] = []
     let cats: Cat[] = []
     let sprites: Sprite[][] = []
     let catData = new Float32Array(4)
-    let firstLead = 0
+    let firstLead = 0, total = 0 // dots on the GPU: visible ones first, formed-cat pixels last
     let uploaded = ""
     let frame = 0
     let last = 0
@@ -352,8 +353,12 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const colour = root.dataset.colour || "real"
       uploaded = `${colour}${native}`
       const isLead = (d: Dot) => d.lead && d.cat !== null
-      const order = [...dots.keys()].filter((i) => !isLead(dots[i])).concat([...dots.keys()].filter((i) => isLead(dots[i])))
-      firstLead = dots.length - order.filter((i) => isLead(dots[i])).length
+      // a dot with no size that never becomes a cat pixel can never show up, so it never goes to the GPU
+      const shows = (d: Dot) => d.mask >= 0.06
+      const plain = [...dots.keys()].filter((i) => !isLead(dots[i]) && shows(dots[i]))
+      const order = plain.concat([...dots.keys()].filter((i) => isLead(dots[i])))
+      firstLead = plain.length
+      total = order.length
       const paintOf = (d: Dot, c: Cat, mode: string): number[] => {
         const lum = 0.3 * d.paint[0] + 0.59 * d.paint[1] + 0.11 * d.paint[2]
         if (mode === "coats") {
@@ -381,7 +386,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       }
       const dark = new Map<number, boolean>()
       body.forEach(([sum, n], index) => dark.set(index, sum / n < 0.3))
-      const data = new Float32Array(dots.length * STRIDE)
+      const data = new Float32Array(total * STRIDE)
       order.forEach((i, slot) => {
         const d = dots[i]
         const c = d.cat
@@ -428,7 +433,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         return wake()
       }
       last = time
-      const rect = canvas.getBoundingClientRect()
+      // the canvas box is read at most every 250 ms, and again after any scroll, instead of forcing layout on every frame
+      if (!rectCache || rectDirty || time - rectAt > 250) (rectCache = canvas.getBoundingClientRect()), (rectAt = time), (rectDirty = false)
+      const rect = rectCache
       const px = pointer.x - rect.left
       const py = pointer.y - rect.top
       const mode = root.dataset.cats || "scatter"
@@ -479,10 +486,10 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       gl.uniform2f(uPointer, px, py)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform1f(uPass, 0)
-      gl.drawArrays(gl.POINTS, 0, dots.length)
+      gl.drawArrays(gl.POINTS, 0, total)
       if (cats.some((c) => c.awake > 0.001)) {
         gl.uniform1f(uPass, 1)
-        gl.drawArrays(gl.POINTS, firstLead, dots.length - firstLead)
+        gl.drawArrays(gl.POINTS, firstLead, total - firstLead)
       }
       if (intro > 0) {
         intro = Math.max(0, intro - Math.min(0.08, (time - (introAt || time)) / 1100))
@@ -529,7 +536,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     addEventListener("pointerup", away)
     addEventListener("pointercancel", away)
     root.addEventListener("pointerleave", away)
-    addEventListener("scroll", wake, { passive: true })
+    const scrolled = () => ((rectDirty = true), wake())
+    addEventListener("scroll", scrolled, { passive: true })
     addEventListener("lab", tuned)
 
     return () => {
@@ -540,7 +548,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       removeEventListener("pointerup", away)
       removeEventListener("pointercancel", away)
       root.removeEventListener("pointerleave", away)
-      removeEventListener("scroll", wake)
+      removeEventListener("scroll", scrolled)
       removeEventListener("lab", tuned)
       cancelAnimationFrame(frame)
     }

@@ -78,7 +78,15 @@ export default function Cursor() {
 
     // stays small over the dot cats so it does not hide them
     const aim = (el: Element | null) => (goal = el?.closest(".pix") ? 3 : el?.closest("a, button, summary, input, label") ? HOVER : HEAD)
-    const scroll = () => (aim(document.elementFromPoint(mouse.x, mouse.y)), wake())
+    // one hit test per frame at most, however many scroll events arrive
+    let queued = 0
+    const scroll = () => {
+      queued ||= requestAnimationFrame(() => {
+        queued = 0
+        aim(document.elementFromPoint(mouse.x, mouse.y))
+        wake()
+      })
+    }
     const move = (e: PointerEvent) => {
       if (mouse.x < 0) trail.forEach((p) => Object.assign(p, { x: e.clientX, y: e.clientY }))
       mouse = { x: e.clientX, y: e.clientY }
@@ -107,6 +115,7 @@ export default function Cursor() {
       root.removeEventListener("pointerleave", leave)
       root.classList.remove("liquid")
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(queued)
     }
   }, [])
 
