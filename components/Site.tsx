@@ -4,6 +4,7 @@ import FitTitle from "./FitTitle"
 import FlowClip from "./FlowClip"
 import ScrollShot from "./ScrollShot"
 import SectionNav from "./SectionNav"
+import SkillStrips from "./SkillStrips"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
@@ -90,7 +91,7 @@ export default function Site() {
         <section className="hero">
           <div className="hero-l">
             <div className="hero-t">
-              <FitTitle max={116}>Aayush<br />Kumar<br />Yadav</FitTitle>
+              <FitTitle max={130}>Aayush<br />Yadav</FitTitle>
               <p className="tagline rise">{data.tagline}</p>
             </div>
             <div className="hero-b">
@@ -138,17 +139,9 @@ export default function Site() {
           </section>
 
           <section id="skills" className="section">
-            <div className="section-h"><h2 className="dot">Skills</h2></div>
-            <dl className="panel rows skills">
-              {Object.entries(data.skills).map(([k, v]) => (
-                <div key={k} className="row">
-                  <dt className="when">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="section-h"><h2 className="dot">What I enjoy working with</h2></div>
+            <SkillStrips />
           </section>
-
         </div>
 
         <footer id="contact" className="end">

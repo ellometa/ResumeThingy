@@ -2,7 +2,7 @@
 // Frames live in public/cats/pets/. Each one is cropped, given a 1px outline and padded onto the
 // same square grid, bottom-centred, so every pixel is the same size whichever pose a cat is in.
 
-export type Sprite = { n: number; cells: (number[] | null)[] }
+export type Sprite = { n: number; cells: (number[] | null)[]; outline: number[] }
 
 const SIZE = 24
 const POSES = ["sitting", "laying", "idle"]
@@ -45,7 +45,7 @@ function toSprite(image: HTMLImageElement): Sprite {
       cells[v * SIZE + u] = own ?? (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1) ? outline : null)
     }
   }
-  return { n: SIZE, cells }
+  return { n: SIZE, cells, outline }
 }
 
 /** One list per cat (six coats), each holding a sitting, a lying and a standing sprite. */

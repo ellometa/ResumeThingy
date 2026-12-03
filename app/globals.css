@@ -191,3 +191,23 @@ html.liquid, html.liquid * { cursor: none !important; }
 @media (forced-colors: active) {
   .btn.primary { border: 1px solid ButtonText; }
 }
+
+/* skills: one drifting strip of logos per group */
+.strips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.strip-skill { min-width: 0; }
+.strip-label { font: 0.78rem var(--mono), monospace; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.track-wrap { display: flex; overflow: hidden; border-block: 1px solid var(--line); mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%); }
+.track { display: flex; flex: none; gap: 12px; padding: 12px 6px; min-width: 100%; animation: drift var(--dur) linear infinite; animation-direction: var(--dir); }
+.strip-skill:hover .track, .track-wrap:focus-within .track { animation-play-state: paused; }
+@keyframes drift { to { transform: translateX(-100%); } }
+.tile { flex: none; width: 116px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 16px 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 0.76rem/1.3 var(--mono), monospace; text-align: center; transition: color 0.25s, border-color 0.25s; }
+.tile svg { width: 34px; height: 34px; }
+.tile .glyph { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line2); font-size: 0.8rem; text-transform: uppercase; }
+.tile:hover { color: var(--brand, var(--text)); border-color: var(--brand, var(--line2)); }
+.tile.first { color: var(--text); border-color: var(--line2); }
+.tile.first svg { color: var(--brand, var(--text)); }
+@media (prefers-reduced-motion: reduce) {
+  .track-wrap { overflow: visible; mask-image: none; -webkit-mask-image: none; flex-wrap: wrap; }
+  .track { animation: none; flex-wrap: wrap; justify-content: flex-start; }
+  .track[aria-hidden="true"] { display: none; }
+}

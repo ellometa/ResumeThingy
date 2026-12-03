@@ -86,7 +86,7 @@ type Cat = {
 }
 type Dot = {
   x: number; y: number; tone: number; mask: number; sub: number; rgb: number[]
-  cat: Cat | null; tx: number; ty: number; code: string; paint: number[]; lead: boolean; delay: number
+  cat: Cat | null; tx: number; ty: number; code: string; paint: number[]; edge: boolean; lead: boolean; delay: number
 }
 
 /** The colour a patch is most known for: bright subject pixels count most, then the hue is pushed to full saturation. */
@@ -179,7 +179,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       // cats always keep 24 x 24 pixels; smaller sizes come from a finer dot grid (see build)
       k = Math.max(24, chosen)
       cats = []
-      for (const d of dots) (d.cat = null), (d.lead = false)
+      for (const d of dots) (d.cat = null), (d.lead = false), (d.edge = false)
       for (let cj = Math.floor((rows % k) / 2); cj + k <= rows; cj += k) {
         for (let ci = Math.floor((cols % k) / 2); ci + k <= cols; ci += k) {
           const members: Dot[] = []
@@ -229,6 +229,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             const d = members[Math.floor((p * members.length) / pixels.length)]
             d.code = "x"
             d.paint = at(u, v)!
+            d.edge = d.paint === sprite.outline
             d.lead = true
             place(d, u, v)
           })
@@ -330,7 +331,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             mask,
             sub: sub[at],
             rgb: [rgb[at * 4] / 255, rgb[at * 4 + 1] / 255, rgb[at * 4 + 2] / 255],
-            cat: null, tx: 0, ty: 0, code: ".", paint: [0, 0, 0], lead: false, delay: 0,
+            cat: null, tx: 0, ty: 0, code: ".", paint: [0, 0, 0], edge: false, lead: false, delay: 0,
           })
         }
       }
@@ -348,6 +349,33 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const isLead = (d: Dot) => d.lead && d.cat !== null
       const order = [...dots.keys()].filter((i) => !isLead(dots[i])).concat([...dots.keys()].filter((i) => isLead(dots[i])))
       firstLead = dots.length - order.filter((i) => isLead(dots[i])).length
+      const paintOf = (d: Dot, c: Cat, mode: string): number[] => {
+        const lum = 0.3 * d.paint[0] + 0.59 * d.paint[1] + 0.11 * d.paint[2]
+        if (mode === "coats") {
+          // each coat gets one rainbow hue from the hero photo; the sprite only supplies the shading
+          const hue = RAINBOW[c.coat % RAINBOW.length]
+          const shade = 0.22 + lum * 1.05
+          const shine = Math.max(0, lum - 0.72) * 1.6
+          return hue.map((h) => h * shade + shine)
+        }
+        if (mode === "real") {
+          const k2 = 0.45 + lum * 0.95
+          const shine = Math.max(0, lum - 0.75) * 1.4
+          return c.rgb.map((v) => v * k2 + shine)
+        }
+        const k2 = 0.3 + lum * 0.9
+        return accent.map((a) => a * k2)
+      }
+      // average brightness of each cat's body (outline excluded); the very dark ones get a white outline
+      const body = new Map<number, [number, number]>()
+      for (const d of dots) {
+        if (!isLead(d) || d.edge) continue
+        const [r, g, b] = paintOf(d, d.cat!, colour)
+        const acc = body.get(d.cat!.index) ?? [0, 0]
+        body.set(d.cat!.index, [acc[0] + 0.2126 * r + 0.7152 * g + 0.0722 * b, acc[1] + 1])
+      }
+      const dark = new Map<number, boolean>()
+      body.forEach(([sum, n], index) => dark.set(index, sum / n < 0.3))
       const data = new Float32Array(dots.length * STRIDE)
       order.forEach((i, slot) => {
         const d = dots[i]
@@ -370,21 +398,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         }
         let pr = 0, pg = 0, pb = 0
         if (isLead(d)) {
-          const lum = 0.3 * d.paint[0] + 0.59 * d.paint[1] + 0.11 * d.paint[2]
-          if (colour === "coats") {
-            // each coat gets one rainbow hue from the hero photo; the sprite only supplies the shading
-            const hue = RAINBOW[c!.coat % RAINBOW.length]
-            const shade = 0.22 + lum * 1.05
-            const shine = Math.max(0, lum - 0.72) * 1.6
-            ;[pr, pg, pb] = hue.map((h) => h * shade + shine)
-          } else if (colour === "real") {
-            const k2 = 0.45 + lum * 0.95
-            const shine = Math.max(0, lum - 0.75) * 1.4
-            ;[pr, pg, pb] = c!.rgb.map((v) => v * k2 + shine)
-          } else {
-            const k2 = 0.3 + lum * 0.9
-            ;[pr, pg, pb] = accent.map((a) => a * k2)
-          }
+          ;[pr, pg, pb] = paintOf(d, c!, colour)
+          // a cat whose body comes out very dark gets a white outline so it still reads on the dark page
+          if (d.edge && dark.get(c!.index)) [pr, pg, pb] = [1, 1, 1]
         }
         const kind = !c || d.code === "." ? 0 : d.code === "+" ? 1 : 2
         data.set([d.x, d.y, r, g, b, size, d.tx, d.ty, d.delay, c ? c.index : -1, pr, pg, pb, kind, i], slot * STRIDE)
