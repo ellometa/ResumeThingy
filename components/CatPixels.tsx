@@ -85,12 +85,28 @@ type Cat = {
   awake: number; ox: number; oy: number; vx: number; vy: number; seed: number
 }
 type Dot = {
-  x: number; y: number; tone: number; mask: number; rgb: number[]
+  x: number; y: number; tone: number; mask: number; sub: number; rgb: number[]
   cat: Cat | null; tx: number; ty: number; code: string; paint: number[]; lead: boolean; delay: number
 }
-type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number] }
 
-export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52] }: Props) {
+/** The colour a patch is most known for: bright subject pixels count most, then the hue is pushed to full saturation. */
+function vivid(members: { rgb: number[]; sub: number }[]) {
+  let w = 0
+  const sum = [0, 0, 0]
+  for (const d of members) {
+    const weight = d.sub * (Math.max(...d.rgb) ** 3 + 0.002)
+    w += weight
+    for (let c = 0; c < 3; c++) sum[c] += d.rgb[c] * weight
+  }
+  const avg = sum.map((v) => (w > 0 ? v / w : 0))
+  const top = Math.max(...avg, 0.001)
+  const n = avg.map((v) => v / top)
+  const mid = (n[0] + n[1] + n[2]) / 3
+  return n.map((v) => Math.min(1, Math.max(0, mid + (v - mid) * 1.8)))
+}
+type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean }
+
+export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52], cutout = false }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
   const [fx, fy] = focus
@@ -185,7 +201,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             x: (members[0].x + members[members.length - 1].x) / 2,
             y: (members[0].y + members[members.length - 1].y) / 2,
             tone: mean((d) => d.tone),
-            rgb: [0, 1, 2].map((c) => mean((d) => d.rgb[c])),
+            rgb: vivid(members),
             coat,
             pixel: side / n,
             index: cats.length,
@@ -260,6 +276,39 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const span = Math.max(0.2, middle[Math.floor(middle.length * 0.985)] - low)
       for (let i = 0; i < lum.length; i++) lum[i] = Math.min(1, Math.max(0, (lum[i] - low) / span))
 
+      // cut the subject out of its backdrop: dark cells reachable from the picture's edge are backdrop
+      const sub = new Float32Array(cols * rows).fill(1)
+      if (cutout) {
+        const dark = (i: number) => Math.max(rgb[i * 4], rgb[i * 4 + 1], rgb[i * 4 + 2]) < 52
+        const back = new Uint8Array(cols * rows)
+        const queue: number[] = []
+        const push = (i: number) => { if (!back[i] && dark(i)) (back[i] = 1), queue.push(i) }
+        for (let i = 0; i < cols; i++) (push(i), push((rows - 1) * cols + i))
+        for (let j = 0; j < rows; j++) (push(j * cols), push(j * cols + cols - 1))
+        for (let q = 0; q < queue.length; q++) {
+          const i = queue[q], x = i % cols, y = Math.floor(i / cols)
+          if (x > 0) push(i - 1)
+          if (x < cols - 1) push(i + 1)
+          if (y > 0) push(i - cols)
+          if (y < rows - 1) push(i + cols)
+        }
+        let keep = Float32Array.from(back, (b) => 1 - b)
+        // keep a rim of fur around the cut, then soften the edge
+        for (let pass = 0; pass < 3; pass++) {
+          const next = new Float32Array(keep)
+          for (let j = 1; j < rows - 1; j++) for (let i = 1; i < cols - 1; i++) {
+            const at = j * cols + i
+            if (!keep[at]) next[at] = Math.max(keep[at - 1], keep[at + 1], keep[at - cols], keep[at + cols])
+          }
+          keep = next
+        }
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+          let t = 0, c = 0
+          for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i + u >= 0 && i + u < cols && j + v >= 0 && j + v < rows) (t += keep[(j + v) * cols + i + u]), c++
+          sub[j * cols + i] = t / c
+        }
+      }
+
       dots = []
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++) {
@@ -273,12 +322,13 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             }
           }
           const sharp = Math.min(1, Math.max(0, lum[at] + (lum[at] - sum / n) * 1.3))
-          const mask = 1 - ramp(vignette[0], vignette[1], Math.hypot((i + 0.5) / cols - 0.5, (j + 0.5) / rows - 0.5))
+          const mask = (1 - ramp(vignette[0], vignette[1], Math.hypot((i + 0.5) / cols - 0.5, (j + 0.5) / rows - 0.5))) * sub[at]
           dots.push({
             x: pad + (i + 0.5) * step,
             y: pad + (j + 0.5) * step,
             tone: sharp ** gamma, // gamma below 1 lifts a dark coat
             mask,
+            sub: sub[at],
             rgb: [rgb[at * 4] / 255, rgb[at * 4 + 1] / 255, rgb[at * 4 + 2] / 255],
             cat: null, tx: 0, ty: 0, code: ".", paint: [0, 0, 0], lead: false, delay: 0,
           })
@@ -328,8 +378,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
             const shine = Math.max(0, lum - 0.72) * 1.6
             ;[pr, pg, pb] = hue.map((h) => h * shade + shine)
           } else if (colour === "real") {
-            const k2 = 0.35 + lum * 1.1
-            ;[pr, pg, pb] = c!.rgb.map((v) => (v ** 0.55 * 1.4 + 0.1) * k2)
+            const k2 = 0.45 + lum * 0.95
+            const shine = Math.max(0, lum - 0.75) * 1.4
+            ;[pr, pg, pb] = c!.rgb.map((v) => v * k2 + shine)
           } else {
             const k2 = 0.3 + lum * 0.9
             ;[pr, pg, pb] = accent.map((a) => a * k2)
@@ -462,7 +513,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       removeEventListener("lab", tuned)
       cancelAnimationFrame(frame)
     }
-  }, [src, fx, fy, zoom, gamma, native, vignette[0], vignette[1]])
+  }, [src, fx, fy, zoom, gamma, native, vignette[0], vignette[1], cutout])
 
   return (
     <div ref={box} className={`pix ${className}`} role="img" aria-label={alt}>

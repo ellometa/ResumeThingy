@@ -102,7 +102,7 @@ export default function Site() {
               </p>
             </div>
           </div>
-          <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} />
+          <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.45, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout />
         </section>
 
         <div className="wrap">
