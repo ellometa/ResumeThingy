@@ -27,7 +27,7 @@ function Projects() {
   return (
     <ul className="work">
       {sorted.map((p, i) => (
-        <li key={p.name} className={"featured" in p ? "panel proj featured" : "panel proj"} style={{ "--i": i } as React.CSSProperties}>
+        <li key={p.name} className="panel proj" style={{ "--i": i } as React.CSSProperties}>
           <p className="ph-h"><span className="led" aria-hidden="true" />{p.context}</p>
           <div className="proj-body">
             <div className="proj-text">
@@ -120,18 +120,6 @@ export default function Site() {
             <Projects />
           </section>
 
-          <section className="section">
-            <div className="section-h"><h2 className="dot">Standings</h2></div>
-            <ul className="standings">
-              {data.achievements.map((a) => (
-                <li key={a.tag} className="panel">
-                  <b className="dot">{a.tag}</b>
-                  <span>{a.text}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
           <section id="experience" className="section">
             <div className="section-h"><h2 className="dot">Experience</h2></div>
             <div className="panel rows">
@@ -161,20 +149,6 @@ export default function Site() {
             </dl>
           </section>
 
-          <section className="section">
-            <div className="section-h"><h2 className="dot">Education</h2></div>
-            <div className="panel rows">
-              {data.education.map((e) => (
-                <article key={e.what} className="row">
-                  <p className="when">{e.result}</p>
-                  <div>
-                    <h3>{e.what}</h3>
-                    <p className="org">{e.where}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
         </div>
 
         <footer id="contact" className="end">

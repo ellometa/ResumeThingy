@@ -25,7 +25,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       className={[sans, mono, dot].map((f) => f.variable).join(" ")}
-      data-work="mixed"
       suppressHydrationWarning
     >
       <body>

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 
 const GROUPS = [
-  { key: "work", label: "Project layout", options: [["mixed", "Flagships + grid"], ["stack", "Stacked"], ["grid", "Grid"]] },
   { key: "cats", label: "Pixel cats", options: [["morph", "In place"], ["scatter", "Scatter"], ["drift", "Drift"]] },
   { key: "colour", label: "Colour", options: [["coats", "Coats"], ["ice", "Ice blue"], ["real", "Real"]] },
 ] as const
@@ -13,7 +12,7 @@ const SLIDERS = [
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { work: "mixed", cats: "scatter", colour: "real", cluster: "12", reach: "149" }
+const DEFAULTS: Record<string, string> = { cats: "scatter", colour: "real", cluster: "12", reach: "149" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {
@@ -28,7 +27,7 @@ export default function Tester() {
 
   useEffect(() => {
     const next = { ...DEFAULTS }
-    // ?work=grid&cats=morph&colour=real shares an exact combination
+    // ?cats=morph&colour=real shares an exact combination
     const query = new URLSearchParams(location.search)
     let saved: Record<string, string> = {}
     try {
