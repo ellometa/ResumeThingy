@@ -113,7 +113,7 @@ export default function Site() {
             <div className="section-h">
               <div>
                 <h2 className="dot">Selected work</h2>
-                <p>Hackathons, club work and solo builds. Frontend first, with the backend where the project needed one.</p>
+                <p>Hackathons, club work and solo builds, frontend first. The solo ones lean toward markets: structure detectors that read order flow, a simulator that runs strategies through prop-firm drawdown rules, and the data plumbing under both.</p>
               </div>
               <dl className="stats">
                 <div><dt>projects</dt><dd>{data.projects.length}</dd></div>
