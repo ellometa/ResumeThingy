@@ -2,6 +2,7 @@ import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
 import FitTitle from "./FitTitle"
 import FlowClip from "./FlowClip"
+import GlitchRotate from "./GlitchRotate"
 import LocalTime from "./LocalTime"
 import ScrollShot from "./ScrollShot"
 import SectionNav from "./SectionNav"
@@ -154,7 +155,7 @@ export default function Site() {
           <div className="wrap end-grid">
             <div>
               <h2 className="dot">Say hello</h2>
-              <p className="lede">{data.affiliation}</p>
+              <GlitchRotate items={data.titles} />
               <p className="mail">{mail}</p>
               <p className="cta">
                 {data.links.map((l) => <a key={l.href} className="textlink" href={l.href} {...external}><SocialIcon name={l.label} />{l.label} <span aria-hidden="true">↗</span></a>)}
