@@ -108,7 +108,7 @@ function vivid(members: { rgb: number[]; sub: number }[]) {
   const mid = (n[0] + n[1] + n[2]) / 3
   return n.map((v) => Math.min(1, Math.max(0, mid + (v - mid) * 1.8)))
 }
-type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean }
+type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number }
 
 export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52], cutout = false }: Props) {
   const box = useRef<HTMLDivElement>(null)
@@ -290,7 +290,9 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       // cut the subject out of its backdrop: dark cells reachable from the picture's edge are backdrop
       const sub = new Float32Array(cols * rows).fill(1)
       if (cutout) {
-        const dark = (i: number) => Math.max(rgb[i * 4], rgb[i * 4 + 1], rgb[i * 4 + 2]) < 52
+        // a number sets how dark counts as backdrop, for pictures already masked to pure black
+        const limit = cutout === true ? 52 : cutout
+        const dark = (i: number) => Math.max(rgb[i * 4], rgb[i * 4 + 1], rgb[i * 4 + 2]) < limit
         const back = new Uint8Array(cols * rows)
         const queue: number[] = []
         const push = (i: number) => { if (!back[i] && dark(i)) (back[i] = 1), queue.push(i) }
