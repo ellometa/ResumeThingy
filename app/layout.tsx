@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         {children}
-        <Tester />
+        {process.env.NODE_ENV === "development" && <Tester />}
         <Cursor />
       </body>
     </html>
