@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Doto, Geist, Geist_Mono } from "next/font/google"
 import Tester from "@/components/Tester"
+import { Analytics } from "@vercel/analytics/next"
 import Cursor from "@/components/Cursor"
 import SmoothScroll from "@/components/SmoothScroll"
 import data from "@/data/resume.json"
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.NODE_ENV === "development" && <Tester />}
         <Cursor />
         <SmoothScroll />
+        <Analytics />
       </body>
     </html>
   )

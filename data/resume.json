@@ -87,7 +87,7 @@
     },
     {
       "name": "Evolis",
-      "summary": "Crowdfunding that releases money milestone by milestone, on BNB Chain.",
+      "summary": "Crowdfunding where backers' money sits in escrow and is released only as milestones clear, on BNB Chain.",
       "stack": [
         "Solidity",
         "Foundry",
@@ -98,8 +98,9 @@
       ],
       "context": "BNB Hack Bangalore 2026",
       "points": [
-        "I built the frontend and wired it to the backend.",
-        "A 5-step wizard takes a creator from wallet connection to a deployed campaign, with campaign data persisted in SQLite."
+        "Backers are protected by design: tokens sell on a bonding curve, funds are held behind milestone votes, and a missed goal or a failed delivery means refunds.",
+        "10 Solidity contracts built with Foundry, including a Progressive Liquidity Unlock engine that deepens PancakeSwap liquidity over 30+ days.",
+        "I built the frontend end to end, including the 5-step on-chain deploy wizard and the PLU dashboard, and wired it to a Bun and Hono backend that indexes chain events into SQLite."
       ],
       "links": [
         {
