@@ -8,10 +8,16 @@ export default function FlowClip() {
   const [playing, setPlaying] = useState(true)
 
   useEffect(() => {
+    const v = video.current!
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.current?.pause()
+      v.pause()
       setPlaying(false)
+      return
     }
+    // a clip nobody can see should not keep decoding frames
+    const seen = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()))
+    seen.observe(v)
+    return () => seen.disconnect()
   }, [])
 
   const toggle = () => {

@@ -118,7 +118,14 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
   useEffect(() => {
     const holder = box.current!
     const canvas = ref.current!
-    const gl = canvas.getContext("webgl", { premultipliedAlpha: true })
+    const gl = canvas.getContext("webgl", {
+      premultipliedAlpha: true,
+      // dots are round in the shader and nothing is depth tested, so multisampled colour and depth buffers
+      // (about four times the canvas memory each) would only cost memory
+      antialias: false,
+      depth: false,
+      stencil: false,
+    })
     if (!gl) {
       holder.style.background = `url(${src}) center / cover`
       return
