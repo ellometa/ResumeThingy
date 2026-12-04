@@ -98,11 +98,11 @@ export default function Site() {
               <p className="tagline rise">{data.tagline}</p>
             </div>
             <div className="hero-b">
-              <div className="status rise">
+              <p className="status rise">
                 <i aria-hidden="true" />
-                <p>{data.status}</p>
+                <span>{data.status}</span>
                 <small>{data.statusNote}</small>
-              </div>
+              </p>
               <p className="cta rise">
                 <a className="btn primary" href="#work">See selected work</a>
                 <a className="textlink" href={data.resume} {...external}>Resume <span aria-hidden="true">↗</span></a>
