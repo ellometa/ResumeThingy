@@ -143,10 +143,10 @@
         }
       ],
       "image": {
-        "src": "/work/hal.jpg",
-        "width": 414,
-        "height": 800,
-        "alt": "HAL's chat panel with a question about order blocks typed in"
+        "src": "/work/hal-v2.jpg",
+        "width": 1490,
+        "height": 812,
+        "alt": "HAL's chat panel open on a BTCUSDT chart with two indicators: a question about bullish order blocks and one about market structure, each answered in short bullets"
       }
     },
     {
