@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   authors: [{ name: data.name }],
   openGraph: { title: data.name, description, type: "website", url: "/" },
-  twitter: { card: "summary", title: data.name, description },
+  twitter: { card: "summary_large_image", title: data.name, description },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
