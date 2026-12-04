@@ -153,9 +153,9 @@ export default function Site() {
               <p className="cta">
                 {data.links.map((l) => <a key={l.href} className="textlink" href={l.href} {...external}>{l.label} <span aria-hidden="true">↗</span></a>)}
               </p>
-              <p className="credits">Cat photos by AdinaVoicu and Aquinassixthway (CC0). Get close to a cat.</p>
+              <p className="credits">Get close to a cat.</p>
             </div>
-            <CatPixels src="/cats/siamese.jpg" alt="A blue-eyed Siamese cat in front of bookshelves" className="end-cat" focus={[0.5, 0.12]} zoom={1.3} gamma={0.8} />
+            <CatPixels src="/cats/pink-cutout.jpg" alt="A pink-lit ginger cat with a plaster across its nose" className="end-cat" focus={[0.5, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout />
           </div>
         </footer>
       </main>

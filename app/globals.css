@@ -164,7 +164,7 @@ p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
 .end { margin-top: 96px; border-top: 1px solid var(--line); padding-block: 72px 110px; }
 .end-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 .end h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); margin-bottom: 18px; }
-.end-cat { justify-self: end; width: min(100%, 440px); aspect-ratio: 4 / 5; }
+.end-cat { justify-self: end; width: min(100%, 440px); aspect-ratio: 736 / 950; }
 .credits { margin-top: 34px; color: var(--muted); font-size: 0.85rem; }
 
 /* tuner and cursor */
