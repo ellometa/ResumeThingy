@@ -166,38 +166,6 @@
       }
     },
     {
-      "name": "TLEvision",
-      "summary": "Progress tracker for a mentored competitive-programming cohort.",
-      "stack": [
-        "Next.js",
-        "PostgreSQL",
-        "Drizzle",
-        "Tailwind CSS"
-      ],
-      "context": "CSI-KJSSE, 2026",
-      "points": [
-        "Tracks 20+ juniors across Codeforces, LeetCode and AtCoder.",
-        "Leaderboards, assigned problem sets, timed contests, mentor notes and a blog on a 12-table schema."
-      ],
-      "links": [
-        {
-          "label": "Live",
-          "href": "https://tlevision.vercel.app"
-        }
-      ],
-      "image": {
-        "src": "/work/tlevision.jpg",
-        "width": 1100,
-        "height": 687,
-        "alt": "TLEvision leaderboard, with students' names blurred"
-      },
-      "long": {
-        "src": "/work/long-tlevision.jpg",
-        "width": 1100,
-        "height": 1223
-      }
-    },
-    {
       "name": "7 Weeks of CP",
       "summary": "A 7-topic competitive programming workshop and its website.",
       "stack": [
@@ -225,57 +193,6 @@
         "src": "/work/long-7weeks.jpg",
         "width": 1100,
         "height": 2684
-      }
-    },
-    {
-      "name": "Stake&Steal",
-      "summary": "An on-chain take on Split or Steal with verified players.",
-      "stack": [
-        "Solidity",
-        "Hardhat",
-        "Pyth Entropy",
-        "p5.js"
-      ],
-      "context": "ETHGlobal Delhi 2025",
-      "points": [
-        "My part: a Pyth Entropy seed contract with deploy and test scripts.",
-        "Generative art in p5.js and wallet connection for the seed app."
-      ],
-      "links": [
-        {
-          "label": "Code",
-          "href": "https://github.com/ShauryaKesarwani/ethglobal-proj"
-        }
-      ],
-      "image": {
-        "src": "/work/stake-steal.jpg",
-        "width": 800,
-        "height": 800,
-        "alt": "Four generative flower patterns from the seed app sketch"
-      }
-    },
-    {
-      "name": "CivilSetu",
-      "summary": "A mobile app for reporting civic issues.",
-      "stack": [
-        "React Native",
-        "Expo"
-      ],
-      "context": "Smart India Hackathon 2025",
-      "points": [
-        "Built screens for the user and worker apps, including new reports and report details."
-      ],
-      "links": [],
-      "image": {
-        "src": "/work/civilsetu.jpg",
-        "width": 420,
-        "height": 860,
-        "alt": "CivilSetu home screen listing civic reports (sample data)"
-      },
-      "long": {
-        "src": "/work/long-civilsetu.jpg",
-        "width": 840,
-        "height": 2578
       }
     },
     {
