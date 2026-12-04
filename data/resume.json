@@ -149,9 +149,20 @@
         "alt": "HAL's chat panel open on a BTCUSDT chart with two indicators: a question about bullish order blocks and one about market structure, each answered in short bullets"
       },
       "long": {
-        "src": "/work/long-hal.jpg",
-        "width": 692,
-        "height": 1380
+        "src": "/work/long-hal-chat.jpg",
+        "width": 759,
+        "height": 2423
+      },
+      "overlay": {
+        "src": "/work/hal-v2.jpg",
+        "width": 1490,
+        "height": 812,
+        "box": [
+          75.77,
+          7.02,
+          23.22,
+          81.65
+        ]
       }
     },
     {

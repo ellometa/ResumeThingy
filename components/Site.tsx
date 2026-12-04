@@ -19,7 +19,8 @@ const live = data.projects.filter((p) => p.links.some((l) => l.label === "Live")
 function Shot({ p }: { p: Project }) {
   if (p.name === "Brownian") return <FlowClip />
   const long = "long" in p ? p.long : undefined
-  if (long) return <ScrollShot src={long.src} width={long.width} height={long.height} alt={p.image.alt} />
+  const overlay = "overlay" in p ? p.overlay : undefined
+  if (long) return <ScrollShot src={long.src} width={long.width} height={long.height} alt={p.image.alt} overlay={overlay} />
   return (
     <figure className={p.image.height > p.image.width ? "shot tall" : "shot"}>
       <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />

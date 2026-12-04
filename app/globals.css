@@ -148,6 +148,11 @@ p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
 .scroll-frame { width: 100%; height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .scroll-frame img { width: 100%; height: auto; object-fit: initial; }
 .scroll-frame:focus-visible { outline-offset: -3px; }
+.shot.stage { aspect-ratio: auto; }
+.stage-box { position: relative; width: 100%; }
+.stage-box > img { display: block; width: 100%; height: auto; }
+.stage-scroll { position: absolute; }
+.stage-scroll .scroll-frame { background: #131722; }
 
 /* rows: experience, skills, education */
 .rows { display: block; }
