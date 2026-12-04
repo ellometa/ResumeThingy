@@ -81,7 +81,7 @@ p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
 /* dot cats */
 .pix { position: relative; touch-action: pan-y; }
 .pix canvas { position: absolute; pointer-events: none; }
-.hero-cat { position: absolute; top: 3vh; right: 0; bottom: 0; width: 60%; mask-image: linear-gradient(to right, transparent 0, #000 14%); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%); }
+.hero-cat { position: absolute; top: 3vh; right: -4%; bottom: 0; width: 60%; mask-image: linear-gradient(to right, transparent 0, #000 14%); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%); }
 
 @media (prefers-reduced-motion: no-preference) {
   .rise { animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
