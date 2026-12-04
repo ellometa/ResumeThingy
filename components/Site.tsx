@@ -2,6 +2,7 @@ import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
 import FitTitle from "./FitTitle"
 import FlowClip from "./FlowClip"
+import LocalTime from "./LocalTime"
 import ScrollShot from "./ScrollShot"
 import SectionNav from "./SectionNav"
 import SkillStrips from "./SkillStrips"
@@ -82,9 +83,9 @@ export default function Site() {
       <div className="strip">
         <div className="wrap">
           <span><b>base</b> Mumbai</span>
-          <span><b>codeforces</b> {data.achievements[0].tag}</span>
+          <span><b>local time</b> <LocalTime /></span>
           <span className="r">
-            {data.links.map((l) => <a key={l.href} href={l.href} {...external}>{l.label} ↗</a>)}
+            {data.links.filter((l) => l.label !== "Codeforces").map((l) => <a key={l.href} href={l.href} {...external}>{l.label} ↗</a>)}
           </span>
         </div>
       </div>
@@ -97,7 +98,7 @@ export default function Site() {
               <p className="tagline rise">{data.tagline}</p>
             </div>
             <div className="hero-b">
-              <p className="status rise"><i aria-hidden="true" />{now.title} at {now.org}</p>
+              <p className="status rise"><i aria-hidden="true" />{now.title.split(",")[0]} at {now.org}</p>
               <p className="cta rise">
                 <a className="btn primary" href="#work">See selected work</a>
                 <a className="textlink" href={data.resume} {...external}>Resume <span aria-hidden="true">↗</span></a>

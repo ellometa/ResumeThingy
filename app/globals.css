@@ -248,3 +248,4 @@ html.liquid, html.liquid * { cursor: none !important; }
   .section { padding-top: 56px; }
   .section-h h2 { font-size: clamp(2rem, 9vw, 2.6rem); }
 }
+.clock { font-variant-numeric: tabular-nums; }
