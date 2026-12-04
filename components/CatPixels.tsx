@@ -26,7 +26,11 @@ varying vec2 vShape;
 varying vec3 vColour;
 void main() {
   vec2 p = home;
-  if (intro > 0.0) p += vec2(sin(id * 12.9898), cos(id * 78.233)) * 260.0 * intro * intro;
+  if (intro > 0.0) {
+    // sin() of a big argument is unreliable on phone GPUs, so only small numbers reach it
+    float turn = fract(id * 0.6180339) * 6.2831853, far = 0.35 + 0.65 * fract(id * 0.7548777);
+    p += vec2(cos(turn), sin(turn)) * far * 260.0 * intro * intro;
+  }
   float size = look.w, square = 0.0;
   vec3 col = look.rgb;
   vec4 cat = vec4(0.0);
@@ -491,11 +495,12 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         gl.uniform1f(uPass, 1)
         gl.drawArrays(gl.POINTS, firstLead, total - firstLead)
       }
-      if (intro > 0) {
+      // the picture assembles once most of it is on screen, so nobody sees half of it arrive
+      if (intro > 0 && framed) {
         intro = Math.max(0, intro - Math.min(0.08, (time - (introAt || time)) / 1100))
         introAt = time
         busy = true
-      }
+      } else introAt = 0
       // the loop sleeps once every dot is home, so a still page costs nothing
       wasBusy = busy
       if (busy) wake()
@@ -505,6 +510,12 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       if (visible) wake()
     }, { rootMargin: "200px" })
     seen.observe(holder)
+    let framed = false
+    const onScreen = new IntersectionObserver(([e]) => {
+      framed = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= innerHeight * 0.6)
+      if (framed) wake()
+    }, { threshold: [0, 0.3, 0.6, 1] })
+    onScreen.observe(holder)
     const wake = () => (frame ||= requestAnimationFrame(draw))
 
     const move = (e: PointerEvent) => {
@@ -543,6 +554,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     return () => {
       resize.disconnect()
       seen.disconnect()
+      onScreen.disconnect()
       removeEventListener("pointermove", move)
       removeEventListener("pointerdown", move)
       removeEventListener("pointerup", away)
