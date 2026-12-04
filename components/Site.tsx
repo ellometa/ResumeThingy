@@ -32,7 +32,7 @@ function Projects() {
     <ul className="work">
       {sorted.map((p, i) => (
         <li key={p.name} className="panel proj" style={{ "--i": i } as React.CSSProperties}>
-          <p className="ph-h"><span className="led" aria-hidden="true" />{p.context}</p>
+          <p className="ph-h"><span className="led" aria-hidden="true" />{p.context}<span className="idx">{String(i + 1).padStart(2, "0")} / {String(sorted.length).padStart(2, "0")}</span></p>
           <div className="proj-body">
             <div className="proj-text">
               <h3>{p.name}</h3>
