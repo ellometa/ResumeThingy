@@ -108,9 +108,9 @@ function vivid(members: { rgb: number[]; sub: number }[]) {
   const mid = (n[0] + n[1] + n[2]) / 3
   return n.map((v) => Math.min(1, Math.max(0, mid + (v - mid) * 1.8)))
 }
-type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number }
+type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number; introMs?: number }
 
-export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52], cutout = false }: Props) {
+export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52], cutout = false, introMs = 1100 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
   const [fx, fy] = focus
@@ -506,7 +506,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       }
       // the picture assembles once most of it is on screen, so nobody sees half of it arrive
       if (intro > 0 && framed) {
-        intro = Math.max(0, intro - Math.min(0.08, (time - (introAt || time)) / 1100))
+        intro = Math.max(0, intro - Math.min(0.08, (time - (introAt || time)) / introMs))
         introAt = time
         busy = true
       } else introAt = 0
@@ -573,7 +573,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       removeEventListener("lab", tuned)
       cancelAnimationFrame(frame)
     }
-  }, [src, fx, fy, zoom, gamma, native, vignette[0], vignette[1], cutout])
+  }, [src, fx, fy, zoom, gamma, native, vignette[0], vignette[1], cutout, introMs])
 
   return (
     <div ref={box} className={`pix ${className}`} role="img" aria-label={alt}>

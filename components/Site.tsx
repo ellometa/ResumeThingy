@@ -161,7 +161,7 @@ export default function Site() {
               </p>
               <p className="credits">Get close to a cat.</p>
             </div>
-            <CatPixels src="/cats/pink-rim.jpg" alt="A pink-lit ginger cat with a plaster across its nose" className="end-cat" focus={[0.5, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout={14} />
+            <CatPixels src="/cats/pink-rim.jpg" alt="A pink-lit ginger cat with a plaster across its nose" className="end-cat" focus={[0.5, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout={14} introMs={500} />
           </div>
         </footer>
       </main>
