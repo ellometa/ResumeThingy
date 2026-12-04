@@ -261,3 +261,9 @@ html.liquid, html.liquid * { cursor: none !important; }
 .social { width: 1.1em; height: 1.1em; flex: none; opacity: 0.85; }
 .textlink .social { width: 16px; height: 16px; }
 a:hover > .social { opacity: 1; }
+
+/* smooth-scroll engine: it drives scrolling itself, so the browser's own smoothing must be off */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }

@@ -47,8 +47,9 @@ export default function ScrollShot({ src, width, height, alt, overlay }: Props) 
       lock()
       if (document.activeElement === el) el.blur()
     }
-    const unlock = () => { hint(false); el.classList.add("live") }
-    const lock = () => { el.classList.remove("live"); hint(false); queue() }
+    // data-lenis-prevent lets the smooth-scroll engine leave this region to the browser while it is unlocked
+    const unlock = () => { hint(false); el.classList.add("live"); el.setAttribute("data-lenis-prevent", "") }
+    const lock = () => { el.classList.remove("live"); el.removeAttribute("data-lenis-prevent"); hint(false); queue() }
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") el.blur() }
 
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; queue() }, { rootMargin: "100px" })

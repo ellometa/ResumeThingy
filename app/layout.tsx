@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Doto, Geist, Geist_Mono } from "next/font/google"
 import Tester from "@/components/Tester"
 import Cursor from "@/components/Cursor"
+import SmoothScroll from "@/components/SmoothScroll"
 import data from "@/data/resume.json"
 import "./globals.css"
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         {process.env.NODE_ENV === "development" && <Tester />}
         <Cursor />
+        <SmoothScroll />
       </body>
     </html>
   )
