@@ -208,7 +208,7 @@
       "points": [
         "A 3D Taylor–Green vortex at Re = 100,000, simulated in Julia with WaterLily.jl and rendered with GLMakie.",
         "A Plinko simulator that overlays observed outcomes on the binomial distribution, so the result is checked against theory.",
-        "A Black–Scholes pricer set against a Monte Carlo simulation, rendered in WebGL: the error falls as 1/√N, and a control variate cuts the standard error several-fold."
+        "A Black–Scholes pricer set against a Monte Carlo simulation, rendered in WebGL: the error falls as 1/√N, and a control variate cuts the at-the-money standard error 2.6×."
       ],
       "links": [
         {
