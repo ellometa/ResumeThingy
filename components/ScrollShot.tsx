@@ -6,7 +6,6 @@ type Overlay = { src: string; width: number; height: number; box: number[] }
 type Props = { src: string; width: number; height: number; alt: string; overlay?: Overlay }
 
 const DRIFT = 260 // px the page scroll moves the screenshot in total
-const DWELL = 700 // ms the pointer rests on a card before it offers to scroll
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 
 /**
@@ -20,8 +19,10 @@ export default function ScrollShot({ src, width, height, alt, overlay }: Props) 
   useEffect(() => {
     const el = frame.current!
     const card = el.closest("li")
+    // on a full-window screenshot the whole picture is the target, and the chat inside it is what lights up
+    const zone = (el.closest(".stage-box") as HTMLElement | null) ?? el
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
-    let queued = 0, visible = false, dwell = 0, inside = false
+    let queued = 0, visible = false
 
     // ── drift with the page scroll ──
     const place = () => {
@@ -39,38 +40,35 @@ export default function ScrollShot({ src, width, height, alt, overlay }: Props) 
 
     // ── unlocking ──
     const hint = (on: boolean) => el.classList.toggle("hint", on)
-    const arm = () => { clearTimeout(dwell); hint(false); dwell = window.setTimeout(() => hint(true), DWELL) }
-    const enter = (e: PointerEvent) => { if (e.pointerType === "mouse") { inside = true; arm() } }
+    // the offer appears the moment the pointer reaches the screen, and goes when it leaves
+    const enter = (e: PointerEvent) => { if (e.pointerType === "mouse" && !el.classList.contains("live")) hint(true) }
     const leave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return
-      inside = false
-      clearTimeout(dwell)
       lock()
       if (document.activeElement === el) el.blur()
     }
-    // page scrolling under a resting pointer restarts the wait, so a fast scroll never flashes the hint
-    const pageScrolled = () => { queue(); if (inside && !el.classList.contains("live")) arm() }
-    const unlock = () => { clearTimeout(dwell); hint(false); el.classList.add("live") }
+    const unlock = () => { hint(false); el.classList.add("live") }
     const lock = () => { el.classList.remove("live"); hint(false); queue() }
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") el.blur() }
 
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; queue() }, { rootMargin: "100px" })
     seen.observe(el)
-    addEventListener("scroll", pageScrolled, { passive: true })
-    el.addEventListener("pointerenter", enter)
-    el.addEventListener("pointerleave", leave)
-    el.addEventListener("pointerdown", () => { unlock(); el.focus({ preventScroll: true }) })
+    addEventListener("scroll", queue, { passive: true })
+    const press = () => { unlock(); el.focus({ preventScroll: true }) }
+    zone.addEventListener("pointerenter", enter)
+    zone.addEventListener("pointerleave", leave)
+    zone.addEventListener("pointerdown", press)
     el.addEventListener("focus", unlock)
     el.addEventListener("blur", lock)
     el.addEventListener("keydown", key)
     queue()
     return () => {
-      clearTimeout(dwell)
       seen.disconnect()
-      removeEventListener("scroll", pageScrolled)
+      removeEventListener("scroll", queue)
       cancelAnimationFrame(queued)
-      el.removeEventListener("pointerenter", enter)
-      el.removeEventListener("pointerleave", leave)
+      zone.removeEventListener("pointerenter", enter)
+      zone.removeEventListener("pointerleave", leave)
+      zone.removeEventListener("pointerdown", press)
       el.removeEventListener("focus", unlock)
       el.removeEventListener("blur", lock)
       el.removeEventListener("keydown", key)
