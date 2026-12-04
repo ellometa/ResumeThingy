@@ -10,7 +10,6 @@ import SkillStrips from "./SkillStrips"
 const external = { target: "_blank", rel: "noopener noreferrer" }
 type Project = (typeof data.projects)[number]
 
-const now = data.experience[0]
 const sorted = [...data.projects].sort((a, b) => Number("featured" in b) - Number("featured" in a))
 // the address is shown spelled out, never as a link, so scrapers pass it by
 const [local, domain] = data.email.split("@")
@@ -98,7 +97,7 @@ export default function Site() {
               <p className="tagline rise">{data.tagline}</p>
             </div>
             <div className="hero-b">
-              <p className="status rise"><i aria-hidden="true" />{now.title.split(",")[0]} at {now.org}</p>
+              <p className="status rise"><i aria-hidden="true" />{data.status}</p>
               <p className="cta rise">
                 <a className="btn primary" href="#work">See selected work</a>
                 <a className="textlink" href={data.resume} {...external}>Resume <span aria-hidden="true">↗</span></a>
