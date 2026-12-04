@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 const NOISE = "!<>-_\\/[]{}=+*^?#01"
-const HOLD = 2400 // ms each title stays readable
+const HOLD = 1500 // ms each title stays readable
 
 /** Cycles through titles, scrambling each one into place. The full list is kept for screen readers. */
 export default function GlitchRotate({ items }: { items: string[] }) {
@@ -23,8 +23,8 @@ export default function GlitchRotate({ items }: { items: string[] }) {
       const len = Math.max(from.length, to.length)
       // each character gets its own start/finish frame so the swap ripples left to right
       const plan = Array.from({ length: len }, (_, i) => {
-        const start = Math.floor(Math.random() * 10)
-        return { start, end: start + 8 + Math.floor(Math.random() * 14), c: "" }
+        const start = Math.floor(Math.random() * 6)
+        return { start, end: start + 5 + Math.floor(Math.random() * 8), c: "" }
       })
       let frame = 0
       setKick((k) => k + 1)
