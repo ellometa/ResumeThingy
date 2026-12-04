@@ -5,6 +5,7 @@ import FlowClip from "./FlowClip"
 import LocalTime from "./LocalTime"
 import ScrollShot from "./ScrollShot"
 import SectionNav from "./SectionNav"
+import SocialIcon from "./SocialIcon"
 import SkillStrips from "./SkillStrips"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
@@ -84,7 +85,7 @@ export default function Site() {
           <span><b>base</b> Mumbai</span>
           <span><b>local time</b> <LocalTime /></span>
           <span className="r">
-            {data.links.filter((l) => l.label !== "Codeforces").map((l) => <a key={l.href} href={l.href} {...external}>{l.label} ↗</a>)}
+            {data.links.filter((l) => l.label !== "Codeforces").map((l) => <a key={l.href} href={l.href} {...external}><SocialIcon name={l.label} />{l.label} <span aria-hidden="true">↗</span></a>)}
           </span>
         </div>
       </div>
@@ -156,7 +157,7 @@ export default function Site() {
               <p className="lede">{data.affiliation}</p>
               <p className="mail">{mail}</p>
               <p className="cta">
-                {data.links.map((l) => <a key={l.href} className="textlink" href={l.href} {...external}>{l.label} <span aria-hidden="true">↗</span></a>)}
+                {data.links.map((l) => <a key={l.href} className="textlink" href={l.href} {...external}><SocialIcon name={l.label} />{l.label} <span aria-hidden="true">↗</span></a>)}
               </p>
               <p className="credits">Get close to a cat.</p>
             </div>
