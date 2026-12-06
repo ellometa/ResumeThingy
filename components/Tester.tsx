@@ -7,12 +7,16 @@ const GROUPS = [
   { key: "colour", label: "Colour", options: [["coats", "Coats"], ["ice", "Ice blue"], ["real", "Real"]] },
 ] as const
 
+// hero backdrop layers: independent on/off switches, stored as "on" | "off"
+const TOGGLES = [["bgGrid", "Blueprint grid"], ["bgDots", "Dot grid + cursor glow"], ["bgAurora", "Aurora + grain"], ["bgPaths", "Market paths"]] as const
+
 const SLIDERS = [
+  { key: "bgStrength", label: "Backdrop strength", min: 10, max: 100, show: (v: string) => `${v}%` },
   { key: "cluster", label: "Cat size", min: 12, max: 72, show: (v: string) => `${v} × ${v} = ${Number(v) ** 2} pixels per cat` },
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { cats: "scatter", colour: "real", cluster: "12", reach: "149" }
+const DEFAULTS: Record<string, string> = { cats: "scatter", colour: "real", cluster: "12", reach: "149", bgStrength: "100", bgGrid: "on", bgDots: "on", bgAurora: "on", bgPaths: "on" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {
@@ -36,6 +40,10 @@ export default function Tester() {
     for (const g of GROUPS) {
       const value = query.get(g.key) ?? saved[g.key]
       if (g.options.some(([id]) => id === value)) next[g.key] = value!
+    }
+    for (const [key] of TOGGLES) {
+      const value = query.get(key) ?? saved[key]
+      if (value === "on" || value === "off") next[key] = value
     }
     for (const s of SLIDERS) {
       const value = Number(query.get(s.key) ?? saved[s.key])
@@ -63,6 +71,15 @@ export default function Tester() {
               <input type="range" min={s.min} max={s.max} value={choice[s.key]} onChange={(e) => pick(s.key, e.target.value)} />
             </label>
           ))}
+          <fieldset>
+            <legend>Hero background</legend>
+            {TOGGLES.map(([key, name]) => (
+              <label key={key}>
+                <input type="checkbox" checked={choice[key] === "on"} onChange={(e) => pick(key, e.target.checked ? "on" : "off")} />
+                <span>{name}</span>
+              </label>
+            ))}
+          </fieldset>
           {GROUPS.map((g) => (
             <fieldset key={g.key}>
               <legend>{g.label}</legend>

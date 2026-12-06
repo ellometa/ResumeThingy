@@ -2,6 +2,7 @@ import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
 import FitTitle from "./FitTitle"
 import FlowClip from "./FlowClip"
+import HeroBackdrop from "./HeroBackdrop"
 import GlitchRotate from "./GlitchRotate"
 import LocalTime from "./LocalTime"
 import ScrollShot from "./ScrollShot"
@@ -92,6 +93,7 @@ export default function Site() {
 
       <main id="top">
         <section className="hero">
+          <HeroBackdrop />
           <div className="hero-l">
             <div className="hero-t">
               <FitTitle max={130}>Aayush<br />Yadav</FitTitle>
