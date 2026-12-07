@@ -12,8 +12,10 @@ const KEY: Record<Layer, string> = { grid: "bgGrid", dots: "bgDots", aurora: "bg
  * each one on or off (data-bg-* on <html>); without it all four are shown.
  */
 export default function HeroBackdrop() {
+  const root = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState<Set<Layer>>(new Set())
   const [strength, setStrength] = useState(1)
+  const [paused, setPaused] = useState(false)
   useEffect(() => {
     const read = () => {
       const d = document.documentElement.dataset
@@ -22,10 +24,13 @@ export default function HeroBackdrop() {
     }
     read()
     addEventListener("lab", read)
-    return () => removeEventListener("lab", read)
+    const el = root.current
+    const seen = el ? new IntersectionObserver(([e]) => setPaused(!e.isIntersecting), { threshold: 0 }) : null
+    if (el && seen) seen.observe(el)
+    return () => { removeEventListener("lab", read); seen?.disconnect() }
   }, [])
   return (
-    <div className="hero-bg" aria-hidden="true" style={{ opacity: strength }}>
+    <div ref={root} className={paused ? "hero-bg paused" : "hero-bg"} aria-hidden="true" style={{ opacity: strength }}>
       {on.has("aurora") && <Aurora />}
       {on.has("grid") && <Blueprint />}
       {on.has("paths") && <Paths />}
@@ -59,8 +64,9 @@ function Paths() {
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext("2d")!
     const draw = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight
-      cv.width = w * dpr; cv.height = h * dpr
+      const dpr = Math.min(devicePixelRatio || 1, 1.5), w = cv.clientWidth, h = cv.clientHeight
+      if (!w || !h) return
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       let s = 11
       const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)
@@ -87,38 +93,73 @@ function Dots() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext("2d")!
+    const base = document.createElement("canvas")
+    const bctx = base.getContext("2d")!
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
-    const GAP = 30, REACH = 170
-    let w = 0, h = 0, dpr = 1, raf = 0, glow = 0, mx = -999, my = -999, visible = true
-    const size = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight
-      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      paint()
+    const GAP = 30, REACH = 170, PAD = REACH + 6
+    let w = 0, h = 0, dpr = 1, ox = 0, oy = 0, raf = 0, glow = 0, mx = -999, my = -999, visible = true
+    let prevBox: { x: number; y: number; w: number; h: number } | null = null
+
+    const restoreBox = (b: { x: number; y: number; w: number; h: number }) => {
+      if (b.w <= 0 || b.h <= 0) return
+      ctx.clearRect(b.x, b.y, b.w, b.h)
+      ctx.drawImage(base, b.x * dpr, b.y * dpr, b.w * dpr, b.h * dpr, b.x, b.y, b.w, b.h)
     }
-    const paint = () => {
+
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight
+      if (!w || !h) return
+      const pw = Math.round(w * dpr), ph = Math.round(h * dpr)
+      cv.width = pw; cv.height = ph; ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      base.width = pw; base.height = ph; bctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ox = (w % GAP) / 2; oy = (h % GAP) / 2
+      bctx.clearRect(0, 0, w, h)
+      bctx.fillStyle = "rgba(190,205,230,0.13)"
+      for (let x = ox; x < w; x += GAP) for (let y = oy; y < h; y += GAP) bctx.fillRect(x - 0.5, y - 0.5, 1, 1)
+      prevBox = null
       ctx.clearRect(0, 0, w, h)
-      const ox = (w % GAP) / 2, oy = (h % GAP) / 2
-      for (let x = ox; x < w; x += GAP) for (let y = oy; y < h; y += GAP) {
-        const d = Math.hypot(x - mx, y - my), k = glow * Math.max(0, 1 - d / REACH) ** 1.5
+      ctx.drawImage(base, 0, 0, w, h)
+      if (glow > 0.01) paint()
+    }
+
+    const paint = () => {
+      if (!w || !h) return
+      if (prevBox) { restoreBox(prevBox); prevBox = null }
+      if (glow <= 0.01) return
+      const bx = Math.max(0, Math.floor(mx - PAD))
+      const by = Math.max(0, Math.floor(my - PAD))
+      const rx = Math.min(w, Math.ceil(mx + PAD))
+      const ry = Math.min(h, Math.ceil(my + PAD))
+      const bw = rx - bx, bh = ry - by
+      if (bw <= 0 || bh <= 0) return
+      ctx.clearRect(bx, by, bw, bh)
+      const sx = ox + Math.max(0, Math.ceil((bx - ox) / GAP)) * GAP
+      const sy = oy + Math.max(0, Math.ceil((by - oy) / GAP)) * GAP
+      for (let x = sx; x < rx; x += GAP) for (let y = sy; y < ry; y += GAP) {
+        const d = Math.hypot(x - mx, y - my)
+        const t = 1 - d / REACH
+        const k = t > 0 ? glow * t * Math.sqrt(t) : 0
         if (k > 0.01) {
           ctx.fillStyle = `hsla(${(x * 0.35 + y * 0.2) % 360},90%,68%,${0.16 + 0.84 * k})`
-          ctx.beginPath(); ctx.arc(x, y, 1 + 2 * k, 0, 7); ctx.fill()
+          ctx.beginPath(); ctx.arc(x, y, 1 + 2 * k, 0, Math.PI * 2); ctx.fill()
         } else {
           ctx.fillStyle = "rgba(190,205,230,0.13)"
           ctx.fillRect(x - 0.5, y - 0.5, 1, 1)
         }
       }
+      prevBox = { x: bx, y: by, w: bw, h: bh }
     }
+
     let target = 0
     const loop = () => {
       glow += (target - glow) * 0.12
+      if (!target && glow < 0.02) { glow = 0; paint(); raf = 0; return }
       paint()
       raf = Math.abs(target - glow) > 0.01 || target ? requestAnimationFrame(loop) : 0
-      if (!raf && glow < 0.02) { glow = 0; paint() }
     }
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(loop) }
     const move = (e: PointerEvent) => {
-      if (calm || e.pointerType !== "mouse") return
+      if (calm || e.pointerType !== "mouse" || !visible) return
       const r = cv.getBoundingClientRect()
       const k = r.width / (cv.clientWidth || 1) // the page may be zoomed (html zoom), so rect and canvas units differ
       mx = (e.clientX - r.left) / k; my = (e.clientY - r.top) / k

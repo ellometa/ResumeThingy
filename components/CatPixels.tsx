@@ -85,28 +85,34 @@ const ramp = (from: number, to: number, v: number) => {
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
 type Cat = {
-  x: number; y: number; tone: number; rgb: number[]; coat: number; pixel: number; index: number
+  x: number; y: number; tone: number; r: number; g: number; b: number; coat: number; pixel: number; index: number
   awake: number; ox: number; oy: number; vx: number; vy: number; seed: number
-}
-type Dot = {
-  x: number; y: number; tone: number; mask: number; sub: number; rgb: number[]
-  cat: Cat | null; tx: number; ty: number; code: string; paint: number[]; edge: boolean; lead: boolean; delay: number
 }
 
 /** The colour a patch is most known for: bright subject pixels count most, then the hue is pushed to full saturation. */
-function vivid(members: { rgb: number[]; sub: number }[]) {
-  let w = 0
-  const sum = [0, 0, 0]
-  for (const d of members) {
-    const weight = d.sub * (Math.max(...d.rgb) ** 3 + 0.002)
+function vivid(members: Int32Array, mLen: number, dR: Float32Array, dG: Float32Array, dB: Float32Array, dSub: Float32Array): [number, number, number] {
+  let w = 0, sr = 0, sg = 0, sb = 0
+  for (let i = 0; i < mLen; i++) {
+    const idx = members[i]
+    const r = dR[idx], g = dG[idx], b = dB[idx]
+    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b)
+    const weight = dSub[idx] * (mx * mx * mx + 0.002)
     w += weight
-    for (let c = 0; c < 3; c++) sum[c] += d.rgb[c] * weight
+    sr += r * weight
+    sg += g * weight
+    sb += b * weight
   }
-  const avg = sum.map((v) => (w > 0 ? v / w : 0))
-  const top = Math.max(...avg, 0.001)
-  const n = avg.map((v) => v / top)
-  const mid = (n[0] + n[1] + n[2]) / 3
-  return n.map((v) => Math.min(1, Math.max(0, mid + (v - mid) * 1.8)))
+  const ar = w > 0 ? sr / w : 0
+  const ag = w > 0 ? sg / w : 0
+  const ab = w > 0 ? sb / w : 0
+  const top = Math.max(ar, ag, ab, 0.001)
+  const nr = ar / top, ng = ag / top, nb = ab / top
+  const mid = (nr + ng + nb) / 3
+  return [
+    Math.min(1, Math.max(0, mid + (nr - mid) * 1.8)),
+    Math.min(1, Math.max(0, mid + (ng - mid) * 1.8)),
+    Math.min(1, Math.max(0, mid + (nb - mid) * 1.8)),
+  ]
 }
 type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number; introMs?: number }
 
@@ -166,14 +172,19 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     const uSpot = uni("spot"), uReach = uni("reach"), uIntro = uni("intro"), uPointer = uni("pointer")
     const accent = rgbOf(getComputedStyle(root).getPropertyValue("--accent").trim() || "#6fd3ff")
 
-    let cols = 0, rows = 0, step = 0, unit = 0, pad = 0, k = 0, chosen = 0
+    let cols = 0, rows = 0, step = 0, unit = 0, pad = 0, cw = 0, ch = 0, k = 0, chosen = 0
     let intro = 0 // 1 → 0 while the picture assembles on first load, over about a second whatever the frame rate
     let introAt = 0
     // render quality: 0 is the full render; only a run of slow frames steps it down
     let tier = 0
-    let slow = 0, wasBusy = false, prevDraw = 0
+    let slow = 0, wasBusy = false, prevDraw = 0, hadAwake = true, needsDraw = true
     let rectCache: DOMRect | null = null, rectAt = 0, rectDirty = true
-    let dots: Dot[] = []
+    let dotLen = 0
+    let dX = new Float32Array(0), dY = new Float32Array(0), dTone = new Float32Array(0), dMask = new Float32Array(0), dSub = new Float32Array(0)
+    let dR = new Float32Array(0), dG = new Float32Array(0), dB = new Float32Array(0)
+    let dPR = new Float32Array(0), dPG = new Float32Array(0), dPB = new Float32Array(0)
+    let dTX = new Float32Array(0), dTY = new Float32Array(0), dDelay = new Float32Array(0)
+    let dCat = new Int32Array(0), dCode = new Uint8Array(0), dEdge = new Uint8Array(0)
     let cats: Cat[] = []
     let sprites: Sprite[][] = []
     let catData = new Float32Array(4)
@@ -194,14 +205,26 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       // cats always keep 24 x 24 pixels; smaller sizes come from a finer dot grid (see build)
       k = Math.max(24, chosen)
       cats = []
-      for (const d of dots) (d.cat = null), (d.lead = false), (d.edge = false)
+      dCat.fill(-1)
+      dCode.fill(0)
+      dEdge.fill(0)
+      const mLen = k * k
+      const members = new Int32Array(mLen)
+      const pixels: number[] = []
       for (let cj = Math.floor((rows % k) / 2); cj + k <= rows; cj += k) {
         for (let ci = Math.floor((cols % k) / 2); ci + k <= cols; ci += k) {
-          const members: Dot[] = []
-          for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) members.push(dots[(cj + j) * cols + ci + i])
-          const mean = (get: (d: Dot) => number) => members.reduce((sum, d) => sum + get(d), 0) / members.length
+          let mIdx = 0, maskSum = 0, toneSum = 0
+          for (let j = 0; j < k; j++) {
+            const rowOff = (cj + j) * cols + ci
+            for (let i = 0; i < k; i++) {
+              const idx = rowOff + i
+              members[mIdx++] = idx
+              maskSum += dMask[idx]
+              toneSum += dTone[idx]
+            }
+          }
           // patches that are mostly empty sky stay as plain dots
-          if (mean((d) => d.mask) < 0.4) continue
+          if (maskSum / mLen < 0.4) continue
           const seed = Math.random()
           // pose and coat follow the grid, so neighbouring cats never match
           const column = Math.floor(ci / k)
@@ -212,46 +235,52 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           const sn = sprite.n
           const n = sn
           const side = k * unit * 1.3
+          const [vr, vg, vb] = vivid(members, mLen, dR, dG, dB, dSub)
+          const firstIdx = members[0], lastIdx = members[mLen - 1]
+          const catIndex = cats.length
           const cat: Cat = {
-            x: (members[0].x + members[members.length - 1].x) / 2,
-            y: (members[0].y + members[members.length - 1].y) / 2,
-            tone: mean((d) => d.tone),
-            rgb: vivid(members),
+            x: (dX[firstIdx] + dX[lastIdx]) / 2,
+            y: (dY[firstIdx] + dY[lastIdx]) / 2,
+            tone: toneSum / mLen,
+            r: vr, g: vg, b: vb,
             coat,
             pixel: side / n,
-            index: cats.length,
+            index: catIndex,
             awake: 0, ox: 0, oy: 0, vx: 0, vy: 0, seed,
           }
           const flip = Math.random() > 0.5
           const at = (u: number, v: number) => sprite.cells[Math.floor(((v + 0.5) * sn) / n) * sn + Math.floor((((flip ? n - 1 - u : u) + 0.5) * sn) / n)]
-          const place = (d: Dot, u: number, v: number) => {
-            d.tx = ((u + 0.5) / n - 0.5) * side
-            d.ty = ((v + 0.5) / n - 0.5) * side
-          }
-          // every dot starts as scenery ("." stays put) or filler ("+" melts into the cat)
-          members.forEach((d, m) => {
+          // every dot starts as scenery (0 stays put) or filler (1 melts into the cat)
+          for (let m = 0; m < mLen; m++) {
+            const idx = members[m]
             const u = Math.floor((((m % k) + 0.5) * n) / k)
             const v = Math.floor(((Math.floor(m / k) + 0.5) * n) / k)
-            d.cat = cat
-            d.code = at(u, v) ? "+" : "."
-            d.delay = Math.random() * 0.35
-            place(d, u, v)
-          })
+            dCat[idx] = catIndex
+            dCode[idx] = at(u, v) ? 1 : 0
+            dDelay[idx] = Math.random() * 0.35
+            dTX[idx] = ((u + 0.5) / n - 0.5) * side
+            dTY[idx] = ((v + 0.5) / n - 0.5) * side
+          }
           // then each cat pixel claims its own dot, in reading order so neighbours travel together
-          const pixels: [number, number][] = []
-          for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) if (at(u, v)) pixels.push([u, v])
-          pixels.forEach(([u, v], p) => {
-            const d = members[Math.floor((p * members.length) / pixels.length)]
-            d.code = "x"
-            d.paint = at(u, v)!
-            d.edge = d.paint === sprite.outline
-            d.lead = true
-            place(d, u, v)
-          })
+          pixels.length = 0
+          for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) if (at(u, v)) pixels.push((v << 8) | u)
+          for (let p = 0; p < pixels.length; p++) {
+            const packed = pixels[p]
+            const u = packed & 255, v = packed >> 8
+            const idx = members[Math.floor((p * mLen) / pixels.length)]
+            const col = at(u, v)!
+            dCode[idx] = 2
+            dPR[idx] = col[0]; dPG[idx] = col[1]; dPB[idx] = col[2]
+            dEdge[idx] = col === sprite.outline ? 1 : 0
+            dTX[idx] = ((u + 0.5) / n - 0.5) * side
+            dTY[idx] = ((v + 0.5) / n - 0.5) * side
+          }
           cats.push(cat)
-          catData = new Float32Array(cats.length * 4)
         }
       }
+      catData = new Float32Array(Math.max(1, cats.length) * 4)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, Math.max(1, cats.length), 1, 0, gl.RGBA, gl.FLOAT, catData)
+      hadAwake = true
     }
 
     const build = (assemble: boolean) => {
@@ -266,14 +295,16 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       unit = Math.min(step, SPACING * fine * 1.4)
       // the canvas overhangs the photo so wandering cats are not cut off
       pad = Math.round(w * [0.22, 0.16, 0.12][tier])
-      const dpr = Math.min(devicePixelRatio, [2, 1.5, 1][tier])
+      cw = w + pad * 2
+      ch = h + pad * 2
+      const dpr = Math.min(devicePixelRatio || 1, [1.5, 1.25, 1][tier])
       canvas.style.inset = `${-pad}px`
-      canvas.style.width = `${w + pad * 2}px`
-      canvas.style.height = `${h + pad * 2}px`
-      canvas.width = (w + pad * 2) * dpr
-      canvas.height = (h + pad * 2) * dpr
+      canvas.style.width = `${cw}px`
+      canvas.style.height = `${ch}px`
+      canvas.width = Math.round(cw * dpr)
+      canvas.height = Math.round(ch * dpr)
       gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.uniform2f(uRes, w + pad * 2, h + pad * 2)
+      gl.uniform2f(uRes, cw, ch)
       gl.uniform1f(uDpr, dpr)
 
       const sample = document.createElement("canvas")
@@ -283,75 +314,99 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const s = Math.max(cols / image.width, rows / image.height) * zoom
       ctx.drawImage(image, (cols - image.width * s) * fx, (rows - image.height * s) * fy, image.width * s, image.height * s)
       const rgb = ctx.getImageData(0, 0, cols, rows).data
-      const lum = new Float32Array(cols * rows)
-      for (let i = 0; i < lum.length; i++) lum[i] = (0.299 * rgb[i * 4] + 0.587 * rgb[i * 4 + 1] + 0.114 * rgb[i * 4 + 2]) / 255
+      const len = cols * rows
+      const lum = new Float32Array(len)
+      for (let i = 0; i < len; i++) lum[i] = (0.299 * rgb[i * 4] + 0.587 * rgb[i * 4 + 1] + 0.114 * rgb[i * 4 + 2]) / 255
 
       // stretch each photo to its own darkest and brightest points so dim shots stay readable
-      const middle: number[] = []
-      for (let j = Math.floor(rows * 0.2); j < rows * 0.8; j++) for (let i = Math.floor(cols * 0.2); i < cols * 0.8; i++) middle.push(lum[j * cols + i])
-      middle.sort((a, b) => a - b)
-      const low = middle[Math.floor(middle.length * 0.03)]
-      const span = Math.max(0.2, middle[Math.floor(middle.length * 0.985)] - low)
-      for (let i = 0; i < lum.length; i++) lum[i] = Math.min(1, Math.max(0, (lum[i] - low) / span))
+      const r0 = Math.floor(rows * 0.2), r1 = Math.ceil(rows * 0.8)
+      const c0 = Math.floor(cols * 0.2), c1 = Math.ceil(cols * 0.8)
+      const middle = new Float32Array(Math.max(1, (r1 - r0) * (c1 - c0)))
+      let mi = 0
+      for (let j = r0; j < r1; j++) for (let i = c0; i < c1; i++) middle[mi++] = lum[j * cols + i]
+      const mView = mi === middle.length ? middle : middle.subarray(0, mi)
+      mView.sort()
+      const low = mView[Math.floor(mi * 0.03)]
+      const span = Math.max(0.2, mView[Math.floor(mi * 0.985)] - low)
+      for (let i = 0; i < len; i++) {
+        const v = (lum[i] - low) / span
+        lum[i] = v < 0 ? 0 : v > 1 ? 1 : v
+      }
 
       // cut the subject out of its backdrop: dark cells reachable from the picture's edge are backdrop
-      const sub = new Float32Array(cols * rows).fill(1)
+      const sub = new Float32Array(len).fill(1)
       if (cutout) {
         // a number sets how dark counts as backdrop, for pictures already masked to pure black
         const limit = cutout === true ? 52 : cutout
         const dark = (i: number) => Math.max(rgb[i * 4], rgb[i * 4 + 1], rgb[i * 4 + 2]) < limit
-        const back = new Uint8Array(cols * rows)
-        const queue: number[] = []
-        const push = (i: number) => { if (!back[i] && dark(i)) (back[i] = 1), queue.push(i) }
-        for (let i = 0; i < cols; i++) (push(i), push((rows - 1) * cols + i))
-        for (let j = 0; j < rows; j++) (push(j * cols), push(j * cols + cols - 1))
-        for (let q = 0; q < queue.length; q++) {
-          const i = queue[q], x = i % cols, y = Math.floor(i / cols)
+        const back = new Uint8Array(len)
+        const queue = new Int32Array(len)
+        let qHead = 0, qTail = 0
+        const push = (i: number) => { if (!back[i] && dark(i)) { back[i] = 1; queue[qTail++] = i } }
+        for (let i = 0; i < cols; i++) { push(i); push((rows - 1) * cols + i) }
+        for (let j = 0; j < rows; j++) { push(j * cols); push(j * cols + cols - 1) }
+        while (qHead < qTail) {
+          const i = queue[qHead++], x = i % cols, y = (i / cols) | 0
           if (x > 0) push(i - 1)
           if (x < cols - 1) push(i + 1)
           if (y > 0) push(i - cols)
           if (y < rows - 1) push(i + cols)
         }
-        let keep = Float32Array.from(back, (b) => 1 - b)
+        let keep = new Float32Array(len)
+        for (let i = 0; i < len; i++) keep[i] = 1 - back[i]
         // keep a rim of fur around the cut, then soften the edge
+        let nextBuf = new Float32Array(len)
         for (let pass = 0; pass < 3; pass++) {
-          const next = new Float32Array(keep)
+          nextBuf.set(keep)
           for (let j = 1; j < rows - 1; j++) for (let i = 1; i < cols - 1; i++) {
             const at = j * cols + i
-            if (!keep[at]) next[at] = Math.max(keep[at - 1], keep[at + 1], keep[at - cols], keep[at + cols])
+            if (!keep[at]) nextBuf[at] = Math.max(keep[at - 1], keep[at + 1], keep[at - cols], keep[at + cols])
           }
-          keep = next
+          const tmp = keep; keep = nextBuf; nextBuf = tmp
         }
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-          let t = 0, c = 0
-          for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i + u >= 0 && i + u < cols && j + v >= 0 && j + v < rows) (t += keep[(j + v) * cols + i + u]), c++
-          sub[j * cols + i] = t / c
+        for (let j = 0; j < rows; j++) {
+          const v0 = Math.max(0, j - 1), v1 = Math.min(rows - 1, j + 1)
+          for (let i = 0; i < cols; i++) {
+            const u0 = Math.max(0, i - 1), u1 = Math.min(cols - 1, i + 1)
+            let t = 0, c = 0
+            for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) { t += keep[v * cols + u]; c++ }
+            sub[j * cols + i] = t / c
+          }
         }
       }
 
-      dots = []
+      if (dotLen !== len) {
+        dotLen = len
+        dX = new Float32Array(len); dY = new Float32Array(len); dTone = new Float32Array(len); dMask = new Float32Array(len); dSub = new Float32Array(len)
+        dR = new Float32Array(len); dG = new Float32Array(len); dB = new Float32Array(len)
+        dPR = new Float32Array(len); dPG = new Float32Array(len); dPB = new Float32Array(len)
+        dTX = new Float32Array(len); dTY = new Float32Array(len); dDelay = new Float32Array(len)
+        dCat = new Int32Array(len); dCode = new Uint8Array(len); dEdge = new Uint8Array(len)
+      }
+      const [vigA, vigB] = vignette
       for (let j = 0; j < rows; j++) {
+        const yPos = pad + (j + 0.5) * step
+        const dy = (j + 0.5) / rows - 0.5
+        const v0 = Math.max(0, j - 2), v1 = Math.min(rows - 1, j + 2)
         for (let i = 0; i < cols; i++) {
           const at = j * cols + i
           // unsharp mask against the 5x5 neighbourhood keeps eyes and whiskers crisp
           let sum = 0, n = 0
-          for (let v = -2; v <= 2; v++) {
-            for (let u = -2; u <= 2; u++) {
-              const l = lum[(j + v) * cols + i + u]
-              if (i + u >= 0 && i + u < cols && l !== undefined) (sum += l), n++
-            }
+          const u0 = Math.max(0, i - 2), u1 = Math.min(cols - 1, i + 2)
+          for (let v = v0; v <= v1; v++) {
+            const rOff = v * cols
+            for (let u = u0; u <= u1; u++) { sum += lum[rOff + u]; n++ }
           }
           const sharp = Math.min(1, Math.max(0, lum[at] + (lum[at] - sum / n) * 1.3))
-          const mask = (1 - ramp(vignette[0], vignette[1], Math.hypot((i + 0.5) / cols - 0.5, (j + 0.5) / rows - 0.5))) * sub[at]
-          dots.push({
-            x: pad + (i + 0.5) * step,
-            y: pad + (j + 0.5) * step,
-            tone: sharp ** gamma, // gamma below 1 lifts a dark coat
-            mask,
-            sub: sub[at],
-            rgb: [rgb[at * 4] / 255, rgb[at * 4 + 1] / 255, rgb[at * 4 + 2] / 255],
-            cat: null, tx: 0, ty: 0, code: ".", paint: [0, 0, 0], edge: false, lead: false, delay: 0,
-          })
+          const sAt = sub[at]
+          dX[at] = pad + (i + 0.5) * step
+          dY[at] = yPos
+          dTone[at] = sharp ** gamma
+          dMask[at] = (1 - ramp(vigA, vigB, Math.hypot((i + 0.5) / cols - 0.5, dy))) * sAt
+          dSub[at] = sAt
+          dR[at] = rgb[at * 4] / 255
+          dG[at] = rgb[at * 4 + 1] / 255
+          dB[at] = rgb[at * 4 + 2] / 255
         }
       }
       if (sprites.length) group()
@@ -365,70 +420,108 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     const upload = () => {
       const colour = root.dataset.colour || "real"
       uploaded = `${colour}${native}`
-      const isLead = (d: Dot) => d.lead && d.cat !== null
-      // a dot with no size that never becomes a cat pixel can never show up, so it never goes to the GPU
-      const shows = (d: Dot) => d.mask >= 0.06
-      const plain = [...dots.keys()].filter((i) => !isLead(dots[i]) && shows(dots[i]))
-      const order = plain.concat([...dots.keys()].filter((i) => isLead(dots[i])))
-      firstLead = plain.length
-      total = order.length
-      const paintOf = (d: Dot, c: Cat, mode: string): number[] => {
-        const lum = 0.3 * d.paint[0] + 0.59 * d.paint[1] + 0.11 * d.paint[2]
-        if (mode === "coats") {
-          // each coat gets one rainbow hue from the hero photo; the sprite only supplies the shading
+      const order = new Int32Array(dotLen)
+      let plainCnt = 0, leadCnt = 0
+      for (let i = 0; i < dotLen; i++) {
+        if (dCode[i] === 2 && dCat[i] >= 0) leadCnt++
+        else if (dMask[i] >= 0.06) order[plainCnt++] = i
+      }
+      firstLead = plainCnt
+      total = plainCnt + leadCnt
+      let wLead = plainCnt
+      for (let i = 0; i < dotLen; i++) {
+        if (dCode[i] === 2 && dCat[i] >= 0) order[wLead++] = i
+      }
+
+      // average brightness of each cat's body (outline excluded); the very dark ones get a rim in their own hue
+      const bodySum = new Float32Array(cats.length)
+      const bodyCnt = new Uint16Array(cats.length)
+      for (let slot = firstLead; slot < total; slot++) {
+        const i = order[slot]
+        if (dEdge[i]) continue
+        const c = cats[dCat[i]]
+        const lum = 0.3 * dPR[i] + 0.59 * dPG[i] + 0.11 * dPB[i]
+        let pr: number, pg: number, pb: number
+        if (colour === "coats") {
           const hue = RAINBOW[c.coat % RAINBOW.length]
           const shade = 0.22 + lum * 1.05
           const shine = Math.max(0, lum - 0.72) * 1.6
-          return hue.map((h) => h * shade + shine)
-        }
-        if (mode === "real") {
-          const k2 = 0.45 + lum * 0.95
+          pr = hue[0] * shade + shine; pg = hue[1] * shade + shine; pb = hue[2] * shade + shine
+        } else if (colour === "real") {
+          const k3 = 0.45 + lum * 0.95
           const shine = Math.max(0, lum - 0.75) * 1.4
-          return c.rgb.map((v) => v * k2 + shine)
-        }
-        const k2 = 0.3 + lum * 0.9
-        return accent.map((a) => a * k2)
-      }
-      // average brightness of each cat's body (outline excluded); the very dark ones get a rim in their own hue
-      const body = new Map<number, [number, number]>()
-      for (const d of dots) {
-        if (!isLead(d) || d.edge) continue
-        const [r, g, b] = paintOf(d, d.cat!, colour)
-        const acc = body.get(d.cat!.index) ?? [0, 0]
-        body.set(d.cat!.index, [acc[0] + 0.2126 * r + 0.7152 * g + 0.0722 * b, acc[1] + 1])
-      }
-      const dark = new Map<number, boolean>()
-      body.forEach(([sum, n], index) => dark.set(index, sum / n < 0.3))
-      const data = new Float32Array(total * STRIDE)
-      order.forEach((i, slot) => {
-        const d = dots[i]
-        const c = d.cat
-        const size = d.mask < 0.06 ? 0
-          : colour === "real" || native ? step * 1.5 * d.mask * (0.85 + 0.15 * d.tone)
-          : step * 1.4 * Math.sqrt(d.tone) * d.mask
-        let r: number, g: number, b: number
-        if (colour === "real" || native) {
-          // lift the mid-tones so the dots read as bright as the photo they came from
-          r = d.rgb[0] ** 0.7 * 1.3
-          g = d.rgb[1] ** 0.7 * 1.3
-          b = d.rgb[2] ** 0.7 * 1.3
+          pr = c.r * k3 + shine; pg = c.g * k3 + shine; pb = c.b * k3 + shine
         } else {
-          const glow = 0.42 + 0.58 * d.tone
-          const white = Math.max(0, d.tone - 0.7) * 2.2
+          const k3 = 0.3 + lum * 0.9
+          pr = accent[0] * k3; pg = accent[1] * k3; pb = accent[2] * k3
+        }
+        bodySum[c.index] += 0.2126 * pr + 0.7152 * pg + 0.0722 * pb
+        bodyCnt[c.index]++
+      }
+      const isDark = new Uint8Array(cats.length)
+      for (let i = 0; i < cats.length; i++) if (bodyCnt[i] && bodySum[i] / bodyCnt[i] < 0.3) isDark[i] = 1
+
+      const data = new Float32Array(total * STRIDE)
+      const isRealOrNative = colour === "real" || native
+      for (let slot = 0; slot < total; slot++) {
+        const i = order[slot]
+        const ci = dCat[i]
+        const c = ci >= 0 ? cats[ci] : null
+        const mask = dMask[i], tone = dTone[i]
+        const size = mask < 0.06 ? 0
+          : isRealOrNative ? step * 1.5 * mask * (0.85 + 0.15 * tone)
+          : step * 1.4 * Math.sqrt(tone) * mask
+        let r: number, g: number, b: number
+        if (isRealOrNative) {
+          // lift the mid-tones so the dots read as bright as the photo they came from
+          r = dR[i] ** 0.7 * 1.3
+          g = dG[i] ** 0.7 * 1.3
+          b = dB[i] ** 0.7 * 1.3
+        } else {
+          const glow = 0.42 + 0.58 * tone
+          const white = Math.max(0, tone - 0.7) * 2.2
           r = accent[0] * glow + white * 0.55
           g = accent[1] * glow + white * 0.2
           b = accent[2] * glow
         }
         let pr = 0, pg = 0, pb = 0
-        if (isLead(d)) {
-          ;[pr, pg, pb] = paintOf(d, c!, colour)
-          // a very dark cat gets a rim in its own full-strength hue, so it reads on the dark page without a white line
-          if (d.edge && dark.get(c!.index)) [pr, pg, pb] = colour === "coats" ? RAINBOW[c!.coat % RAINBOW.length] : colour === "real" ? c!.rgb : accent
+        if (dCode[i] === 2 && c !== null) {
+          if (dEdge[i] && isDark[c.index]) {
+            if (colour === "coats") {
+              const hue = RAINBOW[c.coat % RAINBOW.length]
+              pr = hue[0]; pg = hue[1]; pb = hue[2]
+            } else if (colour === "real") {
+              pr = c.r; pg = c.g; pb = c.b
+            } else {
+              pr = accent[0]; pg = accent[1]; pb = accent[2]
+            }
+          } else {
+            const lum = 0.3 * dPR[i] + 0.59 * dPG[i] + 0.11 * dPB[i]
+            if (colour === "coats") {
+              const hue = RAINBOW[c.coat % RAINBOW.length]
+              const shade = 0.22 + lum * 1.05
+              const shine = Math.max(0, lum - 0.72) * 1.6
+              pr = hue[0] * shade + shine; pg = hue[1] * shade + shine; pb = hue[2] * shade + shine
+            } else if (colour === "real") {
+              const k3 = 0.45 + lum * 0.95
+              const shine = Math.max(0, lum - 0.75) * 1.4
+              pr = c.r * k3 + shine; pg = c.g * k3 + shine; pb = c.b * k3 + shine
+            } else {
+              const k3 = 0.3 + lum * 0.9
+              pr = accent[0] * k3; pg = accent[1] * k3; pb = accent[2] * k3
+            }
+          }
         }
-        const kind = !c || d.code === "." ? 0 : d.code === "+" ? 1 : 2
-        data.set([d.x, d.y, r, g, b, size, d.tx, d.ty, d.delay, c ? c.index : -1, pr, pg, pb, kind, i], slot * STRIDE)
-      })
+        const kind = ci < 0 ? 0 : dCode[i]
+        const off = slot * STRIDE
+        data[off] = dX[i]; data[off + 1] = dY[i]
+        data[off + 2] = r; data[off + 3] = g; data[off + 4] = b; data[off + 5] = size
+        data[off + 6] = dTX[i]; data[off + 7] = dTY[i]; data[off + 8] = dDelay[i]; data[off + 9] = ci
+        data[off + 10] = pr; data[off + 11] = pg; data[off + 12] = pb; data[off + 13] = kind
+        data[off + 14] = i
+      }
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+      needsDraw = true
     }
 
     const draw = (time: number) => {
@@ -447,7 +540,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       }
       last = time
       // the canvas box is read at most every 250 ms, and again after any scroll, instead of forcing layout on every frame
-      if (!rectCache || rectDirty || time - rectAt > 250) (rectCache = canvas.getBoundingClientRect()), (rectAt = time), (rectDirty = false)
+      if (!rectCache || rectDirty || time - rectAt > 250) { rectCache = canvas.getBoundingClientRect(); rectAt = time; rectDirty = false }
       const rect = rectCache
       const px = pointer.x - rect.left
       const py = pointer.y - rect.top
@@ -455,12 +548,14 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       const colour = root.dataset.colour || "real"
       const reach = setting("reach", 149)
       let busy = false
-      const over = px > -pad && py > -pad && px < canvas.clientWidth && py < canvas.clientHeight
+      const over = px > -pad && py > -pad && px < cw && py < ch
       const spotGoal = !calm && over ? 1 : 0
       spot += (spotGoal - spot) * 0.22
       if (Math.abs(spotGoal - spot) > 0.004) busy = true
 
-      for (const c of cats) {
+      let anyAwake = false
+      for (let i = 0; i < cats.length; i++) {
+        const c = cats[i]
         const wandered = Math.abs(c.ox) + Math.abs(c.oy)
         // a narrow ramp: a patch is clearly dots or clearly a cat, rarely in between
         const near = calm ? 0 : 1 - ramp(reach * 0.9, reach * 0.98, Math.hypot(c.x - px, c.y - py))
@@ -486,12 +581,22 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         const unsettled = Math.abs(goal - c.awake) > 0.004 || Math.abs(c.vx) + Math.abs(c.vy) > 0.05 || (mode === "drift" && near > 0)
         if (unsettled) busy = true
         else if (goal < 0.004) c.awake = c.ox = c.oy = 0
+        if (c.awake > 0.001) anyAwake = true
+        const off = i * 4
+        catData[off] = c.x + c.ox
+        catData[off + 1] = c.y + c.oy
+        catData[off + 2] = c.awake
+        catData[off + 3] = c.pixel
       }
 
       const key = `${colour}${native}`
       if (uploaded !== key) upload()
-      cats.forEach((c, i) => catData.set([c.x + c.ox, c.y + c.oy, c.awake, c.pixel], i * 4))
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, Math.max(1, cats.length), 1, 0, gl.RGBA, gl.FLOAT, catData.length ? catData : new Float32Array(4))
+      if (!needsDraw && !busy && !anyAwake && !wasBusy && intro <= 0 && spot <= 0.001) return
+      needsDraw = false
+      if (anyAwake || hadAwake) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, Math.max(1, cats.length), 1, gl.RGBA, gl.FLOAT, catData)
+        hadAwake = anyAwake
+      }
       gl.uniform1f(uCount, Math.max(1, cats.length))
       gl.uniform1f(uSpot, spot)
       gl.uniform1f(uReach, reach)
@@ -500,7 +605,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform1f(uPass, 0)
       gl.drawArrays(gl.POINTS, 0, total)
-      if (cats.some((c) => c.awake > 0.001)) {
+      if (anyAwake) {
         gl.uniform1f(uPass, 1)
         gl.drawArrays(gl.POINTS, firstLead, total - firstLead)
       }
@@ -538,17 +643,24 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     }
     const tuned = () => {
       const size = setting("cluster", 12)
-      if (dots.length && size !== chosen) (size < 24 || chosen < 24 ? build(false) : (group(), upload()))
+      if (dotLen && size !== chosen) (size < 24 || chosen < 24 ? build(false) : (group(), upload()))
       wake()
     }
 
-    let width = 0
+    let width = 0, loaded = false, nearBuild = false
     const resize = new ResizeObserver(() => {
       if (holder.clientWidth === width) return
       build(width === 0)
       width = holder.clientWidth
     })
-    image.onload = () => loadSprites().then((all) => ((sprites = all), resize.observe(holder)))
+    const startIfReady = () => {
+      if (loaded && nearBuild) resize.observe(holder)
+    }
+    const prefetch = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { nearBuild = true; prefetch.disconnect(); startIfReady() }
+    }, { rootMargin: "600px" })
+    prefetch.observe(holder)
+    image.onload = () => loadSprites().then((all) => { sprites = all; loaded = true; startIfReady() })
     image.src = src
 
     addEventListener("pointermove", move, { passive: true })
@@ -556,11 +668,16 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
     addEventListener("pointerup", away)
     addEventListener("pointercancel", away)
     root.addEventListener("pointerleave", away)
-    const scrolled = () => ((rectDirty = true), wake())
+    const scrolled = () => {
+      rectDirty = true
+      if (!visible) return
+      if (wasBusy || intro > 0 || spot > 0.001 || (pointer.x > -1e4 && pointer.y > -1e4)) wake()
+    }
     addEventListener("scroll", scrolled, { passive: true })
     addEventListener("lab", tuned)
 
     return () => {
+      prefetch.disconnect()
       resize.disconnect()
       seen.disconnect()
       onScreen.disconnect()

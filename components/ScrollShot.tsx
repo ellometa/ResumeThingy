@@ -22,21 +22,29 @@ export default function ScrollShot({ src, width, height, alt, overlay }: Props) 
     // on a full-window screenshot the whole picture is the target, and the chat inside it is what lights up
     const zone = (el.closest(".stage-box") as HTMLElement | null) ?? el
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
-    let queued = 0, visible = false
+    let queued = 0, visible = false, maxDrift = 0, lastTop = -1
+
+    const measure = () => {
+      maxDrift = Math.min(DRIFT, Math.max(0, el.scrollHeight - el.clientHeight))
+    }
 
     // ── drift with the page scroll ──
     const place = () => {
       queued = 0
-      if (calm || !card || !visible || el.classList.contains("live")) return
+      if (calm || !card || !visible || maxDrift <= 0 || el.classList.contains("live")) return
       const vh = innerHeight
       const arrive = clamp((vh - card.getBoundingClientRect().top) / (vh - 90))
       const next = card.nextElementSibling
       // while the next card slides up over this one, most of the page scrolls past
       const cover = next ? clamp((vh - next.getBoundingClientRect().top) / (vh - 90)) : 0
       const p = next ? 0.25 * arrive + 0.75 * cover : arrive
-      el.scrollTop = p * Math.min(DRIFT, el.scrollHeight - el.clientHeight)
+      const target = p * maxDrift
+      if (Math.abs(target - lastTop) >= 0.5) {
+        lastTop = target
+        el.scrollTop = target
+      }
     }
-    const queue = () => { if (!queued) queued = requestAnimationFrame(place) }
+    const queue = () => { if (visible && !queued) queued = requestAnimationFrame(place) }
 
     // ── unlocking ──
     const hint = (on: boolean) => el.classList.toggle("hint", on)
@@ -52,7 +60,11 @@ export default function ScrollShot({ src, width, height, alt, overlay }: Props) 
     const lock = () => { el.classList.remove("live"); el.removeAttribute("data-lenis-prevent"); hint(false); queue() }
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") el.blur() }
 
-    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; queue() }, { rootMargin: "100px" })
+    const ro = new ResizeObserver(() => { measure(); queue() })
+    ro.observe(el)
+    const img = el.querySelector("img")
+    img?.addEventListener("load", measure)
+    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { measure(); queue() } }, { rootMargin: "100px" })
     seen.observe(el)
     addEventListener("scroll", queue, { passive: true })
     const press = () => { unlock(); el.focus({ preventScroll: true }) }
@@ -62,8 +74,11 @@ export default function ScrollShot({ src, width, height, alt, overlay }: Props) 
     el.addEventListener("focus", unlock)
     el.addEventListener("blur", lock)
     el.addEventListener("keydown", key)
+    measure()
     queue()
     return () => {
+      ro.disconnect()
+      img?.removeEventListener("load", measure)
       seen.disconnect()
       removeEventListener("scroll", queue)
       cancelAnimationFrame(queued)

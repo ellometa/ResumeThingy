@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={[sans, mono, dot].map((f) => f.variable).join(" ")}
       suppressHydrationWarning
     >
-      <body>
+      <body suppressHydrationWarning>
         {children}
         {process.env.NODE_ENV === "development" && <Tester />}
         <Cursor />

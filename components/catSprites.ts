@@ -48,11 +48,13 @@ function toSprite(image: HTMLImageElement): Sprite {
   return { n: SIZE, cells, outline }
 }
 
+let cached: Promise<Sprite[][]> | null = null
+
 /** One list per cat (six coats), each holding a sitting, a lying and a standing sprite. */
-export async function loadSprites(): Promise<Sprite[][]> {
-  return Promise.all(
+export function loadSprites(): Promise<Sprite[][]> {
+  return (cached ??= Promise.all(
     Array.from({ length: COUNT }, (_, c) =>
       Promise.all(POSES.map((pose) => load(`/cats/pets/cat${c + 1}-${pose}.png`).then(toSprite))),
     ),
-  )
+  ))
 }
