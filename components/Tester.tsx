@@ -16,7 +16,7 @@ const SLIDERS = [
   { key: "reach", label: "Reach", min: 40, max: 260, show: (v: string) => `${v} px around the cursor` },
 ] as const
 
-const DEFAULTS: Record<string, string> = { cats: "scatter", colour: "real", cluster: "12", reach: "149", bgStrength: "100", bgGrid: "on", bgDots: "on", bgAurora: "on", bgPaths: "on" }
+const DEFAULTS: Record<string, string> = { cats: "scatter", colour: "real", cluster: "12", reach: "149", bgStrength: "100", bgGrid: "on", bgDots: "on", bgAurora: "off", bgPaths: "off" }
 
 /** Bottom-left panel for comparing styles. Choices live on <html> and are remembered on this device. */
 export default function Tester() {

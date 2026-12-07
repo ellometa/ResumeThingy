@@ -9,7 +9,7 @@ const KEY: Record<Layer, string> = { grid: "bgGrid", dots: "bgDots", aurora: "bg
 
 /**
  * Quiet layers behind the hero, all dim and fading toward the text. In development the tuning panel switches
- * each one on or off (data-bg-* on <html>); without it all four are shown.
+ * each one on or off (data-bg-* on <html>); without it the grid and dots are shown (aurora and paths are opt-in).
  */
 export default function HeroBackdrop() {
   const root = useRef<HTMLDivElement>(null)
@@ -19,7 +19,7 @@ export default function HeroBackdrop() {
   useEffect(() => {
     const read = () => {
       const d = document.documentElement.dataset
-      setOn(new Set(LAYERS.filter((l) => d[KEY[l]] !== "off")))
+      setOn(new Set(LAYERS.filter((l) => (l === "aurora" || l === "paths" ? d[KEY[l]] === "on" : d[KEY[l]] !== "off"))))
       setStrength(Math.min(1, Math.max(0.1, Number(d.bgStrength || 100) / 100)))
     }
     read()
