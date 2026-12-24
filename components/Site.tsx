@@ -34,30 +34,31 @@ function Projects() {
   return (
     <ul className="work">
       {sorted.map((p, i) => (
-        <li key={p.name} className="panel proj" style={{ "--i": i } as React.CSSProperties}>
-          <p className="ph-h"><span className="led" aria-hidden="true" />{p.context}<span className="idx">{String(i + 1).padStart(2, "0")} / {String(sorted.length).padStart(2, "0")}</span></p>
-          <div className="proj-body">
-            <div className="proj-text">
-              <h3>{p.name}</h3>
-              <p className="proj-summary">{p.summary}</p>
-              <ul className="points">
-                {p.points.map((t) => <li key={t}>{t}</li>)}
-              </ul>
-              <p className="chips">
-                {p.stack.map((s) => <span key={s}>{s}</span>)}
-              </p>
+        <li key={p.name} className="proj">
+          <div className="proj-text">
+            <p className="proj-meta"><span>{String(i + 1).padStart(2, "0")}</span><span>{p.context}</span></p>
+            <h3>{p.name}</h3>
+            <p className="proj-summary">{p.summary}</p>
+            <ul className="points">
+              {p.points.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+            <dl className="facts">
+              <div><dt>Stack</dt><dd>{p.stack.join(", ")}</dd></div>
               {p.links.length > 0 && (
-                <p className="proj-links">
-                  {p.links.map((l) => (
-                    <a key={l.href} href={l.href} {...external}>
-                      {l.label}<span className="sr"> for {p.name}</span>
-                    </a>
-                  ))}
-                </p>
+                <div>
+                  <dt>Links</dt>
+                  <dd>
+                    {p.links.map((l) => (
+                      <a key={l.href} href={l.href} {...external}>
+                        {l.label}<span className="sr"> for {p.name}</span>
+                      </a>
+                    ))}
+                  </dd>
+                </div>
               )}
-            </div>
-            <div className="proj-shot"><Shot p={p} /></div>
+            </dl>
           </div>
+          <div className="proj-shot"><Shot p={p} /></div>
         </li>
       ))}
     </ul>
