@@ -486,7 +486,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         const c = ci >= 0 ? cats[ci] : null
         const mask = dMask[i], tone = dTone[i]
         const size = mask < 0.06 ? 0
-          : isRealOrNative ? step * 1.5 * mask * (0.85 + 0.15 * tone) * (original ? 1 : 0.5 + 0.5 * Math.min(1, 2 * (0.3 * dR[i] + 0.59 * dG[i] + 0.11 * dB[i]) ** 0.6))
+          : isRealOrNative ? step * 1.5 * mask * (0.85 + 0.15 * tone) * (original ? 1 : 0.8 + 0.2 * Math.min(1, 2 * (0.3 * dR[i] + 0.59 * dG[i] + 0.11 * dB[i]) ** 0.6))
           : step * 1.4 * Math.sqrt(tone) * mask
         let r: number, g: number, b: number
         if (isRealOrNative) {
@@ -495,8 +495,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           if (original) { r = lr; g = lg; b = lb } else {
             // deepen the shadows, keep the highlights, and break the flat areas up with grain
             const l = 0.3 * lr + 0.59 * lg + 0.11 * lb
-            const curve = Math.min(1, Math.max(0, (l - 0.14) / 0.86)) ** 1.6 * 1.25
-            const grain = 1 + (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 - 0.5) * 0.55
+            const curve = Math.min(1, Math.max(0, (l - 0.04) / 0.96)) ** 1.12 * 1.3
+            const grain = 1 + (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 - 0.5) * 0.16
             const f = (l > 0.001 ? curve / l : 0) * grain
             ;[r, g, b] = duo(lr * f, lg * f, lb * f)
           }
