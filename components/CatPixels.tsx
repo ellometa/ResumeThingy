@@ -8,7 +8,7 @@ import { loadSprites, type Sprite } from "./catSprites"
 
 const SPACING = 3.8 // css px between dots
 // magenta, cyan, violet, coral, mint and gold, picked from the rainbow hero
-const RAINBOW = [[1, 0.25, 0.8], [0.25, 0.9, 1], [0.62, 0.45, 1], [1, 0.5, 0.45], [0.35, 1, 0.7], [1, 0.82, 0.35]]
+const RAINBOW = [[0.27, 0.56, 1], [1, 0.8, 0.28], [0.27, 0.56, 1], [1, 0.8, 0.28], [0.27, 0.56, 1], [1, 0.8, 0.28]]
 const STRIDE = 15 // floats per dot: home xy, base rgb+size, target xy+delay+cat, paint rgb+kind, id
 
 // All motion runs on the GPU. Each dot carries its resting look and its place in its cat once;
@@ -84,6 +84,22 @@ const ramp = (from: number, to: number, v: number) => {
 }
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
+
+const BLUE = [0.27, 0.56, 1], YELLOW = [1, 0.8, 0.28]
+const smooth = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** Re-tints a colour onto a blue / yellow pair: warm and green hues go yellow, cool and violet go blue, pink goes yellow. Brightness and whiteness are kept. */
+function duo(r: number, g: number, b: number): [number, number, number] {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn
+  if (mx <= 0) return [0, 0, 0]
+  let h = d === 0 ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  h = (h * 60 + 360) % 360
+  const toBlue = smooth(150, 210, h) * (1 - smooth(290, 330, h))
+  const tint = [0, 1, 2].map((i) => YELLOW[i] + (BLUE[i] - YELLOW[i]) * toBlue)
+  const k = mx / Math.max(...tint)
+  const keep = 1 - Math.min(1, (d / mx) * 1.6)
+  return [0, 1, 2].map((i) => tint[i] * k * (1 - keep) + mx * keep) as [number, number, number]
+}
+
 type Cat = {
   x: number; y: number; tone: number; r: number; g: number; b: number; coat: number; pixel: number; index: number
   awake: number; ox: number; oy: number; vx: number; vy: number; seed: number
@@ -108,11 +124,11 @@ function vivid(members: Int32Array, mLen: number, dR: Float32Array, dG: Float32A
   const top = Math.max(ar, ag, ab, 0.001)
   const nr = ar / top, ng = ag / top, nb = ab / top
   const mid = (nr + ng + nb) / 3
-  return [
+  return duo(
     Math.min(1, Math.max(0, mid + (nr - mid) * 1.8)),
     Math.min(1, Math.max(0, mid + (ng - mid) * 1.8)),
     Math.min(1, Math.max(0, mid + (nb - mid) * 1.8)),
-  ]
+  )
 }
 type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number; introMs?: number }
 
@@ -474,9 +490,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         let r: number, g: number, b: number
         if (isRealOrNative) {
           // lift the mid-tones so the dots read as bright as the photo they came from
-          r = dR[i] ** 0.7 * 1.3
-          g = dG[i] ** 0.7 * 1.3
-          b = dB[i] ** 0.7 * 1.3
+          ;[r, g, b] = duo(dR[i] ** 0.7 * 1.3, dG[i] ** 0.7 * 1.3, dB[i] ** 0.7 * 1.3)
         } else {
           const glow = 0.42 + 0.58 * tone
           const white = Math.max(0, tone - 0.7) * 2.2
