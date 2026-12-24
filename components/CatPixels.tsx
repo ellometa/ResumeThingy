@@ -106,7 +106,7 @@ type Cat = {
 }
 
 /** The colour a patch is most known for: bright subject pixels count most, then the hue is pushed to full saturation. */
-function vivid(members: Int32Array, mLen: number, dR: Float32Array, dG: Float32Array, dB: Float32Array, dSub: Float32Array): [number, number, number] {
+function vivid(members: Int32Array, mLen: number, dR: Float32Array, dG: Float32Array, dB: Float32Array, dSub: Float32Array, retint = true): [number, number, number] {
   let w = 0, sr = 0, sg = 0, sb = 0
   for (let i = 0; i < mLen; i++) {
     const idx = members[i]
@@ -124,15 +124,16 @@ function vivid(members: Int32Array, mLen: number, dR: Float32Array, dG: Float32A
   const top = Math.max(ar, ag, ab, 0.001)
   const nr = ar / top, ng = ag / top, nb = ab / top
   const mid = (nr + ng + nb) / 3
-  return duo(
+  const out = [
     Math.min(1, Math.max(0, mid + (nr - mid) * 1.8)),
     Math.min(1, Math.max(0, mid + (ng - mid) * 1.8)),
     Math.min(1, Math.max(0, mid + (nb - mid) * 1.8)),
-  )
+  ] as [number, number, number]
+  return retint ? duo(...out) : out
 }
-type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number; introMs?: number }
+type Props = { src: string; alt: string; className: string; focus: [number, number]; zoom?: number; gamma?: number; native?: boolean; vignette?: [number, number]; cutout?: boolean | number; introMs?: number; original?: boolean }
 
-export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52], cutout = false, introMs = 1100 }: Props) {
+export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma = 1.15, native = false, vignette = [0.37, 0.52], cutout = false, introMs = 1100, original = false }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
   const [fx, fy] = focus
@@ -251,7 +252,7 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
           const sn = sprite.n
           const n = sn
           const side = k * unit * 1.3
-          const [vr, vg, vb] = vivid(members, mLen, dR, dG, dB, dSub)
+          const [vr, vg, vb] = vivid(members, mLen, dR, dG, dB, dSub, !original)
           const firstIdx = members[0], lastIdx = members[mLen - 1]
           const catIndex = cats.length
           const cat: Cat = {
@@ -490,7 +491,8 @@ export default function CatPixels({ src, alt, className, focus, zoom = 1, gamma 
         let r: number, g: number, b: number
         if (isRealOrNative) {
           // lift the mid-tones so the dots read as bright as the photo they came from
-          ;[r, g, b] = duo(dR[i] ** 0.7 * 1.3, dG[i] ** 0.7 * 1.3, dB[i] ** 0.7 * 1.3)
+          const lr = dR[i] ** 0.7 * 1.3, lg = dG[i] ** 0.7 * 1.3, lb = dB[i] ** 0.7 * 1.3
+          ;[r, g, b] = original ? [lr, lg, lb] : duo(lr, lg, lb)
         } else {
           const glow = 0.42 + 0.58 * tone
           const white = Math.max(0, tone - 0.7) * 2.2
