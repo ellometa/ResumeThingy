@@ -18,10 +18,16 @@
 @media (min-width: 900px) { html { --z: 0.9; zoom: var(--z); } }
 html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 96px; background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { color: var(--text); background: var(--bg); font: 15px/1.6 var(--sans), system-ui, sans-serif; letter-spacing: -0.005em; min-height: calc(100vh / var(--z, 1)); }
+body { color: var(--text); font: 15px/1.6 var(--sans), system-ui, sans-serif; letter-spacing: -0.005em; min-height: calc(100vh / var(--z, 1)); }
 main { overflow-x: clip; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: from-font; text-underline-position: from-font; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* the hero's blue haze, carried down the page: still, dim, and out in the margins */
+body { background: radial-gradient(62% 620px at 88% 700px, rgb(22 104 206 / 0.2), rgb(22 104 206 / 0.148) 22%, rgb(22 104 206 / 0.08) 44%, rgb(22 104 206 / 0.026) 68%, rgb(22 104 206 / 0.0) 100%),
+  radial-gradient(40% 380px at 62% 980px, rgb(30 132 214 / 0.09), rgb(30 132 214 / 0.067) 22%, rgb(30 132 214 / 0.036) 44%, rgb(30 132 214 / 0.012) 68%, rgb(30 132 214 / 0.0) 100%),
+  radial-gradient(58% 640px at 8% 2050px, rgb(22 104 206 / 0.17), rgb(22 104 206 / 0.126) 22%, rgb(22 104 206 / 0.068) 44%, rgb(22 104 206 / 0.022) 68%, rgb(22 104 206 / 0.0) 100%),
+  radial-gradient(36% 360px at 34% 1760px, rgb(30 132 214 / 0.08), rgb(30 132 214 / 0.059) 22%, rgb(30 132 214 / 0.032) 44%, rgb(30 132 214 / 0.01) 68%, rgb(30 132 214 / 0.0) 100%),
+  var(--bg); background-size: 100% 2800px; background-position: 0 calc(100vh / var(--z, 1) + 60px); }
 ::selection { background: var(--accent); color: #1a1300; }
 ul, dl { list-style: none; }
 img { display: block; max-width: 100%; }
@@ -151,13 +157,18 @@ p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
 .stage-scroll .scroll-frame { background: #131722; }
 
 /* rows: experience, skills, education */
-.rows { display: block; }
-.row { display: grid; grid-template-columns: minmax(180px, 0.28fr) minmax(0, 1fr); gap: 6px 32px; padding: 20px 24px; }
-.row + .row { border-top: 1px solid var(--line); }
-.when { font: 0.82rem/1.5 var(--mono), monospace; color: var(--muted); }
-.row h3 { font-size: 1.1rem; }
-.org { color: var(--muted); font-size: 0.92rem; }
-.row .points { margin-top: 10px; }
+.role { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 88px); padding: clamp(32px, 3.6vw, 56px) 0; border-top: 1px solid var(--line); }
+.role:last-child { border-bottom: 1px solid var(--line); }
+.role .proj-meta { display: block; margin-bottom: 16px; }
+.role .proj-meta b { font-weight: 500; color: var(--accent); }
+.role h3 { font: 600 clamp(1.7rem, 2.7vw, 2.6rem)/1.04 var(--sans), system-ui, sans-serif; letter-spacing: -0.035em; text-wrap: balance; }
+.role .org { margin-top: 12px; color: var(--muted); }
+.did { font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.4; letter-spacing: -0.01em; color: var(--muted); }
+.did li { padding: 16px 0; text-wrap: pretty; }
+.did li:first-child { padding-top: 0; }
+.did li:last-child { padding-bottom: 0; }
+.did li + li { border-top: 1px solid var(--line); }
+.did b { font-weight: 500; color: var(--text); }
 .skills dd { color: color-mix(in srgb, var(--text) 86%, var(--bg)); }
 
 /* footer */
@@ -198,7 +209,7 @@ p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
   .proj, .proj:nth-child(even) { grid-template-columns: minmax(0, 1fr); padding: 32px 0 40px; }
   .proj:nth-child(even) .proj-text { order: 0; }
   .proj-shot { order: -1; }
-  .row { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; }
+  .role { grid-template-columns: minmax(0, 1fr); }
   .end-grid { grid-template-columns: minmax(0, 1fr); }
   .end-cat { justify-self: center; }
   .tester { left: 10px; bottom: 10px; }

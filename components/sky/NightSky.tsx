@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import { SKY_FRAG } from "./aurora"
 import { CHARTS, plot } from "./charts"
-import { BONES, CHART, JOINTS, pose } from "./runner"
+import { FAR, STRIDE, STROKES, pose } from "./runner"
 
 /* Units everywhere below: y runs -1 to 1, x runs -aspect to aspect. */
 const FULL = `#version 300 es
@@ -76,58 +76,88 @@ void main() {
   float pulse = exp(-pow((fract(time * 0.13 - k * len * 0.6 + len * 3.7) - 0.5) * 9.0, 2.0));
   o = vec4(mix(BLUE, ICE, 0.35 + 0.65 * pulse) * lum * (0.55 + 1.1 * pulse) * smoothstep(1.0, 0.3, abs(side)) * on, 1.0);
 }`
-/* a cat's dust: bone, place along it, place across it, seed */
+/* a cat: strokes melted into a single body of moving light. Drawn in tiles: each knows which strokes can reach it, and empty ones are dropped */
+const TILES = [28, 14]
+const CAT_VERT = `#version 300 es
+precision highp float;
+uniform vec4 cat, S[${STROKES.length}]; uniform vec3 R[${STROKES.length}]; uniform float tilt; // cat: x, y, size (negative runs left), brightness
+${SHARED}
+out vec2 p; out float dim; flat out uint reach;
+void main() {
+  vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1), n = vec2(${TILES[0]}, ${TILES[1]}), tile = vec2(gl_InstanceID % ${TILES[0]}, gl_InstanceID / ${TILES[0]});
+  vec2 lo = vec2(-1.12, -0.20), size = (vec2(1.22, 0.84) - lo) / n, mid = lo + (tile + 0.5) * size;
+  float around = length(size) * 0.5, nearest = 9.0;
+  reach = 0u;
+  for (int i = 0; i < ${STROKES.length}; i++) {
+    vec2 a = S[i].xy, ab = S[i].zw - a; float h = clamp(dot(mid - a, ab) / dot(ab, ab), 0.0, 1.0), d = length(mid - a - ab * h) - mix(R[i].x, R[i].y, h) - around;
+    nearest = min(nearest, d); if (d < 0.24) reach |= 1u << uint(i);
+  }
+  if (nearest > 0.17) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  p = lo + (tile + c) * size;
+  float s = abs(cat.z), ct = cos(tilt), st = sin(tilt); vec2 w = vec2(p.x * sign(cat.z), p.y);
+  w = cat.xy + vec2(w.x * ct - w.y * st, w.x * st + w.y * ct) * s - look * vec2(0.09, 0.05);
+  dim = quiet(w.x); gl_Position = vec4(w.x / aspect, w.y, 0.0, 1.0);
+}`
+const CAT_FRAG = `#version 300 es
+precision highp float;
+in vec2 p; in float dim; flat in uint reach; out vec4 o;
+uniform vec4 cat, S[${STROKES.length}]; uniform vec3 R[${STROKES.length}]; uniform float own;
+${SHARED}
+float hash(vec2 q) { vec3 v = fract(vec3(q.xyx) * 0.1031); v += dot(v, v.yzx + 33.33); return fract((v.x + v.y) * v.z); }
+float noise(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float melt(float a, float b, float k) { float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+float body(vec2 q, int from, int to) {
+  float d = 9.0;
+  for (int i = from; i < to; i++) { if ((reach >> uint(i) & 1u) == 0u) continue; vec2 a = S[i].xy, ab = S[i].zw - a; float h = clamp(dot(q - a, ab) / dot(ab, ab), 0.0, 1.0); d = melt(d, length(q - a - ab * h) - mix(R[i].x, R[i].y, h), R[i].z); }
+  return d;
+}
+vec3 light(float d, float flow, float stars, float aa) {
+  if (d > 0.17) return vec3(0.0);
+  float in_ = smoothstep(aa, -aa, d), rim = exp(-abs(d) * 34.0), sheet = pow(0.5 + 0.5 * sin(p.x * 3.4 + p.y * 2.0 - time * 1.9 + own + flow * 2.2), 3.0);
+  vec3 silk = mix(mix(BLUE, ICE, 0.25 + 0.75 * flow), GOLD, sheet * 0.9);
+  vec3 c = silk * in_ * (0.10 + 0.62 * flow * flow + 0.40 * sheet * flow) + mix(ICE, GOLD, sheet * 0.6) * rim * (0.26 + 0.52 * flow) * mix(0.55, 1.0, in_);
+  c += mix(ICE, GOLD, step(0.6, flow)) * stars * in_;
+  return c + silk * exp(-max(d, 0.0) * 16.0) * (0.03 + 0.20 * flow) * (1.0 - in_) * smoothstep(0.17, 0.09, d);
+}
+void main() {
+  // silk: long folds sliding from nose to tail
+  vec2 q = vec2(p.x * 2.6 + time * 1.5 + own, p.y * 9.0 + 0.9 * sin(p.x * 4.0 + time * 1.3));
+  float flow = noise(q) * 0.62 + noise(q * vec2(2.1, 2.3) + 7.0) * 0.38; flow = smoothstep(0.22, 0.80, flow);
+  // stars inside, as if the cat were cut out of a brighter sky
+  vec2 g = (p + vec2(time * 0.05, 0.0)) * 26.0, cell = floor(g), spot = 0.2 + 0.6 * vec2(hash(cell + own), hash(cell + 31.7));
+  float pick = hash(cell + 77.1), stars = step(0.45, pick) * exp(-dot(g - cell - spot, g - cell - spot) * 70.0) * (0.35 + 1.9 * pow(0.5 + 0.5 * sin(time * (1.2 + 3.0 * pick) + pick * 90.0), 4.0));
+  float unit = fwidth(p.y) + 1e-5, near = body(p, ${FAR}, ${STROKES.length}), far = body(p, 0, ${FAR});
+  float over = smoothstep(unit, -unit, near);
+  vec3 c = light(near, max(flow, 0.22), stars, unit) + light(far, max(flow, 0.35), stars, unit) * 0.62 * (1.0 - 0.65 * over);
+  vec2 edge = smoothstep(vec2(-1.12, -0.20), vec2(-1.02, -0.10), p) * smoothstep(vec2(1.22, 0.84), vec2(1.12, 0.74), p);
+  o = vec4(c * cat.w * dim * edge.x * edge.y, 1.0);
+}`
+/* the sparks it leaves behind: stroke, place along it, seed, seed */
 const DUST_VERT = `#version 300 es
 precision highp float;
-layout(location = 0) in vec4 a; layout(location = 1) in vec4 r; // radii, far side, trail
-uniform vec2 J[${JOINTS}]; uniform vec4 cat; // x, y, size (negative runs left), brightness
-uniform ivec2 bones[${BONES.length}]; uniform float tilt;
+layout(location = 0) in vec4 a;
+uniform vec4 cat, S[${STROKES.length}]; uniform float tilt;
 ${SHARED}
 out vec3 col;
 void main() {
-  ivec2 bone = bones[int(a.x)];
-  vec2 A = J[bone.x], B = J[bone.y], d = B - A; float l = length(d);
-  vec2 u = l > 1e-4 ? d / l : vec2(1.0, 0.0), n = vec2(-u.y, u.x);
-  float seed = a.w, ang = a.z * 6.2832;
-  float rad = mix(r.x, r.y, a.y);
-  vec2 p = mix(A, B, a.y) + n * sin(ang) * rad;
-  if (l < 1e-3) p = A + vec2(cos(ang), sin(ang)) * rad * sqrt(fract(seed * 17.0) * 0.5 + 0.5);
-  // rounded ends, so the joints close up
-  p += u * cos(ang * 3.0) * rad * 0.35;
-  float edge = abs(sin(ang));
-  // what it sheds: grains left hanging behind, drifting and going out
-  float life = 1.0;
-  if (r.w > 0.5) {
-    life = fract(seed * 9.1 + time * (0.25 + 0.2 * fract(seed * 5.0)));
-    float back = life * 1.5;
-    p.x -= back; p.y += (fract(seed * 23.0) - 0.45) * life * 0.42 + 0.03 * sin(time * 2.0 + seed * 50.0);
-    life = (1.0 - life) * (1.0 - life) * smoothstep(0.0, 0.08, life) * 0.55;
-  } else p += 0.006 * vec2(sin(time * 3.0 + seed * 60.0), cos(time * 2.6 + seed * 80.0));
-  float s = abs(cat.z), dir = sign(cat.z);
-  vec2 w = vec2(p.x * dir, p.y); float ct = cos(tilt), st = sin(tilt); w = vec2(w.x * ct - w.y * st, w.x * st + w.y * ct);
-  w = cat.xy + w * s - look * vec2(0.09, 0.05);
-  // shimmer: a slow sheet of light passing nose to tail, and grains that flash on their own
-  float sheet = pow(0.5 + 0.5 * sin(p.x * 5.0 + p.y * 3.0 - time * 3.2), 5.0);
-  float spark = pow(0.5 + 0.5 * sin(time * (2.0 + 5.0 * fract(seed * 3.3)) + seed * 100.0), 14.0);
-  float lum = (0.22 + 0.50 * edge * edge + 0.95 * sheet + 4.0 * spark * step(0.6, fract(seed * 31.0))) * mix(1.0, 0.42, r.z) * life;
-  if (int(a.x) == ${BONES.length - 1} && r.w < 0.5) lum = 1.6;
-  vec3 tint = mix(mix(BLUE, ICE, 0.35 + 0.65 * edge), GOLD, clamp(sheet * 0.85 + spark * 0.5, 0.0, 1.0));
-  if (int(a.x) == ${BONES.length - 1}) tint = GOLD;
-  col = tint * lum * cat.w * quiet(w.x);
-  gl_Position = vec4(w.x / aspect, w.y, 0.0, 1.0);
-  gl_PointSize = px * (1.3 + 1.5 * fract(seed * 11.0) + 3.0 * spark) * mix(0.75, 1.15, clamp(s * 2.0, 0.0, 1.0));
+  vec4 s4 = S[int(a.x)]; float life = fract(a.w + time * (0.16 + 0.16 * a.z)), s = abs(cat.z), ct = cos(tilt), st = sin(tilt), curl = life * 5.0 + a.z * 40.0;
+  vec2 p = mix(s4.xy, s4.zw, a.y) + vec2(-life * 1.7, (a.z - 0.45) * life * 0.34) + 0.07 * life * vec2(cos(curl), sin(curl));
+  vec2 w = vec2(p.x * sign(cat.z), p.y); w = cat.xy + vec2(w.x * ct - w.y * st, w.x * st + w.y * ct) * s - look * vec2(0.09, 0.05);
+  float lum = (1.0 - life) * (1.0 - life) * smoothstep(0.0, 0.10, life) * (0.5 + 0.5 * sin(time * 4.0 + a.w * 90.0));
+  col = mix(ICE, GOLD, step(0.55, fract(a.w * 7.0))) * lum * cat.w * 1.5 * quiet(w.x);
+  gl_Position = vec4(w.x / aspect, w.y, 0.0, 1.0); gl_PointSize = px * (1.5 + 2.6 * fract(a.z * 11.0));
 }`
 const DUST_FRAG = `#version 300 es
 precision highp float; in vec3 col; out vec4 o;
 void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; o = vec4(col * exp(-dot(q, q) * 2.6), 1.0); }`
 
-/* Three cats, each on its own lap. size, height, lap (s), start in the lap, direction, grains */
+/* Two cats: size, height, lap (s), start in the lap, direction */
 const CATS = [
-  { size: 0.40, y: -0.62, lap: 15, from: 0.30, dir: 1, grains: 12000 },
-  { size: 0.22, y: 0.02, lap: 21, from: 0.02, dir: -1, grains: 4200 },
-  { size: 0.15, y: 0.44, lap: 26, from: 0.55, dir: 1, grains: 2600 },
+  { size: 0.46, y: -0.60, lap: 14.85, from: 0.30, dir: 1 },
+  { size: 0.25, y: 0.30, lap: 19.8, from: 0.08, dir: -1 },
 ]
-const STARS = 4200
+const SPARKS = 420, SWAY = 0.6 // how far the sky leans after the pointer
+const STARS = 4200, TAU = Math.PI * 2
 
 export default function NightSky({ className, label }: { className?: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -142,8 +172,8 @@ export default function NightSky({ className, label }: { className?: string; lab
       const at = new Map<string, WebGLUniformLocation | null>()
       return { p, u: (n: string) => { if (!at.has(n)) at.set(n, gl.getUniformLocation(p, n)); return at.get(n)! } }
     }
-    const sky = program(FULL, SKY_FRAG), blit = program(FULL, BLIT), star = program(STAR_VERT, STAR_FRAG), line = program(LINE_VERT, LINE_FRAG), dust = program(DUST_VERT, DUST_FRAG)
-    if (![sky, blit, star, line, dust].every((q) => gl.getProgramParameter(q.p, gl.LINK_STATUS))) { canvas.style.display = "none"; return }
+    const sky = program(FULL, SKY_FRAG), blit = program(FULL, BLIT), star = program(STAR_VERT, STAR_FRAG), line = program(LINE_VERT, LINE_FRAG), dust = program(DUST_VERT, DUST_FRAG), feline = program(CAT_VERT, CAT_FRAG)
+    if (![sky, blit, star, line, dust, feline].every((q) => gl.getProgramParameter(q.p, gl.LINK_STATUS))) { canvas.style.display = "none"; return }
 
     let seed = 5
     const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let q = Math.imul(seed ^ (seed >>> 15), 1 | seed); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296 }
@@ -157,12 +187,11 @@ export default function NightSky({ className, label }: { className?: string; lab
     }
 
     /* the field: half of it scattered, half along a milky band */
-    const field: number[] = [], bright: number[][] = []
+    const field: number[] = []
     for (let i = 0; i < STARS; i++) {
       const band = rnd() < 0.5, x = rnd() * 2.1 - 1.05, g = (rnd() + rnd() + rnd() - 1.5) * 0.42
       const y = band ? x * 0.55 + 0.12 + g : rnd() * 2.1 - 1.05, m = 0.20 + 0.16 * rnd() ** 2 + 0.52 * rnd() ** (band ? 26 : 18)
       field.push(x, y, m, 0.4 + rnd() * 1.2, rnd(), rnd(), 0, 0)
-      if (m > 0.3) bright.push([x, y])
     }
     const fieldBuf = buffer(new Float32Array(field), 2, 0)
 
@@ -180,41 +209,36 @@ export default function NightSky({ className, label }: { className?: string; lab
       chartStars = { vao: buffer(new Float32Array(s), 2, 0).vao, n: s.length / 8 }; chartLines = { vao: buffer(new Float32Array(l), 3, 1).vao, n: l.length / 12 }
     }
 
-    const total = BONES.reduce((a, b) => a + b[4], 0), grains: number[] = [], most = CATS[0].grains
-    for (let i = 0; i < most; i++) {
-      let pick = rnd() * total, b = 0
-      while ((pick -= BONES[b][4]) > 0 && b < BONES.length - 1) b++
-      grains.push(b, rnd(), rnd(), rnd(), BONES[b][2], BONES[b][3], BONES[b][5], rnd() < 0.22 ? 1 : 0)
-    }
-    const dustBuf = buffer(new Float32Array(grains), 2, 0)
-    gl.useProgram(dust.p); gl.uniform2iv(dust.u("bones"), BONES.flatMap((b) => [b[0], b[1]]))
-    const J = new Float32Array(JOINTS * 2)
+    const sparks = buffer(new Float32Array(Array.from({ length: SPARKS }, () => [FAR + Math.floor(rnd() * (STROKES.length - FAR)), rnd(), rnd(), rnd()]).flat()), 1, 0)
+    const strokes = new Float32Array(STROKES.length * 4)
+    gl.useProgram(feline.p); gl.uniform3fv(feline.u("R"), STROKES.flat())
 
-    const MOST = 160, live = new Float32Array(MOST * 12), liveBuf = buffer(null, 3, 1, live.byteLength), liveStars = new Float32Array(MOST * 8), liveStarBuf = buffer(null, 2, 0, liveStars.byteLength)
+    const MOST = 8, live = new Float32Array(MOST * 12), liveBuf = buffer(null, 3, 1, live.byteLength)
     const bare = gl.createVertexArray(), deep = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float")
     const tex = gl.createTexture(), fbo = gl.createFramebuffer()
     gl.bindTexture(gl.TEXTURE_2D, tex)
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
 
-    let w = 1, h = 1, sw = 1, sh = 1, aspect = 1, scale = 1, frame = 0, seen = true, last = 0, slow = 0, count = 0, steps = 0, born = 0, skyAt = -1e9, calm = 0
-    const cam = { x: 0, y: 0, in: 0 }, look = { x: 0, y: 0, in: 0, px: 0, py: 0 }
+    let w = 1, h = 1, sw = 1, sh = 1, aspect = 1, scale = 1, frame = 0, seen = true, last = 0, slow = 0, count = 0, steps = 0, clock = 0, skyAt = -1e9, calm = 0
+    const cam = { x: 0, y: 0 }, look = { x: 0, y: 0 }
     const wake = () => { if (!frame && seen && !document.hidden && !signal.aborted) { last = 0; frame = requestAnimationFrame(draw) } }
     const size = () => {
       const cw = holder.clientWidth, ch = holder.clientHeight
       if (!cw || !ch) return
-      aspect = cw / ch; scale = Math.min(devicePixelRatio || 1, [2, 1.5, 1][steps])
+      aspect = cw / ch; scale = Math.min(devicePixelRatio || 1, [1.6, 1.25, 1][steps]) // all soft light: past 1.6 the eye gains nothing
       w = canvas.width = Math.round(cw * scale); h = canvas.height = Math.round(ch * scale)
-      const k = 560 / Math.max(cw, ch); sw = Math.round(cw * k); sh = Math.round(ch * k)
+      const k = 420 / Math.max(cw, ch); sw = Math.round(cw * k); sh = Math.round(ch * k)
       gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.RGBA, sw, sh, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null)
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       lay(aspect > 1.05); skyAt = -1e9; wake()
     }
     if (!still && matchMedia("(pointer: fine)").matches) {
-      addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); cam.x = ((e.clientX - r.left) / r.width) * 2 - 1; cam.y = 1 - ((e.clientY - r.top) / r.height) * 2; cam.in = Math.abs(cam.y) < 1 ? 1 : 0 }, { passive: true, signal })
-      document.documentElement.addEventListener("pointerleave", () => { cam.x = cam.y = cam.in = 0 }, { signal })
+      // measured against the window, not the canvas: scrolling the page must never swing the sky
+      addEventListener("pointermove", (e) => { cam.x = ((e.clientX / innerWidth) * 2 - 1) * SWAY; cam.y = (1 - (e.clientY / innerHeight) * 2) * SWAY }, { passive: true, signal })
+      document.documentElement.addEventListener("pointerleave", () => { cam.x = cam.y = 0 }, { signal })
     }
     addEventListener("scroll", () => { calm = Math.min(1, Math.max(0, scrollY / (holder.offsetHeight || 1))) }, { passive: true, signal })
-    const near = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() }); near.observe(canvas)
+    const near = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() }, { rootMargin: "200px" }); near.observe(canvas)
     document.addEventListener("visibilitychange", wake, { signal })
     const watch = new ResizeObserver(size); watch.observe(holder)
     canvas.addEventListener("webglcontextlost", () => { stop.abort(); canvas.style.opacity = "0" }, { signal })
@@ -222,14 +246,14 @@ export default function NightSky({ className, label }: { className?: string; lab
     const draw = (now: number) => {
       frame = 0
       if (signal.aborted) return
-      born ||= now
       const ms = last ? now - last : 16; last = now
+      clock += Math.min(ms, 100) / 1000 // stands still while the sky is out of view, so it resumes where it was left
       if (!still && ms < 200) { count++; if (ms > 21) slow++; if (count > 90) { if (slow > 45 && steps < 2) { steps++; size() } slow = count = 0 } }
-      const t = still ? 9 : (now - born) / 1000, on = still ? 1 : Math.min(1, t / 1.6), ease = 1 - Math.exp(-Math.min(ms, 50) / 380), quick = 1 - Math.exp(-Math.min(ms, 50) / 90)
-      look.x += (cam.x - look.x) * ease; look.y += (cam.y - look.y) * ease; look.in += (cam.in - look.in) * ease; look.px += (cam.x - look.px) * quick; look.py += (cam.y - look.py) * quick
+      const t = still ? 9 : clock, on = still ? 1 : Math.min(1, t / 1.6), ease = 1 - Math.exp(-Math.min(ms, 50) / 380)
+      look.x += (cam.x - look.x) * ease; look.y += (cam.y - look.y) * ease
 
       gl.disable(gl.BLEND)
-      if (now - skyAt > 30) {
+      if (now - skyAt > 45) {
         skyAt = now
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
         if (aspect > 1.05) gl.viewport(0, 0, sw, sh); else gl.viewport(-sw * 0.8, 0, sw * 1.8, sh) // on phones, the lit side of it
@@ -245,32 +269,23 @@ export default function NightSky({ className, label }: { className?: string; lab
       use(star); gl.bindVertexArray(fieldBuf.vao); gl.drawArrays(gl.POINTS, 0, aspect > 1.05 ? STARS : STARS * 0.4); gl.bindVertexArray(chartStars.vao); gl.drawArrays(gl.POINTS, 0, chartStars.n)
       threads(chartLines.vao, chartLines.n, still ? 1 : 0)
 
-      let n = 0, stars = 0
+      let n = 0
       const thread = (ax: number, ay: number, bx: number, by: number, lum: number) => { if (n < MOST) live.set([0, ay, 0, by, ax, bx, 0, 0, 0, lum, 1, 0], n++ * 12) }
-      // the pointer strings up whichever stars are near it
-      if (look.in > 0.02) {
-        const X = look.px * aspect, Y = look.py, close = bright.map(([x, y]) => [x * aspect, y, Math.hypot(x * aspect - X, y - Y)]).filter((q) => q[2] < 0.34).sort((a, b) => a[2] - b[2]).slice(0, 7)
-        close.forEach(([x, y, d], i) => { const lum = look.in * 0.5 * (1 - d / 0.34); thread(X, Y, x, y, lum); if (i) thread(close[i - 1][0], close[i - 1][1], x, y, lum * 0.8) })
-      }
       // a meteor now and then
       const lap = Math.floor(t / 7.5), m = (t - lap * 7.5) / 0.9
       if (m < 1 && lap > 0 && !still) { const r = (k: number) => { const v = Math.sin(lap * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v) }, x = (r(1) * 1.2 - 0.2) * aspect, y = 0.95 - r(2) * 0.4, hx = x - m * 0.9, hy = y - m * 0.42; for (let i = 0; i < 8; i++) thread(hx + i * 0.034, hy + i * 0.016, hx + (i + 1) * 0.034, hy + (i + 1) * 0.016, Math.sin(m * Math.PI) * (1 - i / 8) ** 2 * 1.8) }
 
       CATS.forEach((c, i) => {
-        if (aspect <= 1.05 && i === 1) return
-        const s = c.size * (aspect > 1.05 ? 1 : 0.8), run = still ? 0.62 : (t / c.lap + c.from) % 1, span = aspect + s * 2.6
-        const x = (-span + run * 2 * span) * c.dir, slope = 0.045, wave = 1.7, y = c.y + slope * Math.sin(x * wave + i * 2), tilt = Math.atan(slope * wave * Math.cos(x * wave + i * 2))
-        // stride length matches the ground covered, so the feet do not skate
-        const phase = (run * 2 * span) / s / 2.75
-        pose(phase - Math.floor(phase), J, t + i * 3)
-        use(dust); gl.uniform2fv(dust.u("J"), J); gl.uniform4f(dust.u("cat"), x, y, s * c.dir, [0.27, 0.36, 0.36][i] * on); gl.uniform1f(dust.u("tilt"), tilt)
-        gl.bindVertexArray(dustBuf.vao); gl.drawArrays(gl.POINTS, 0, aspect > 1.05 ? c.grains : c.grains * 0.4)
-        const ct = Math.cos(tilt), st = Math.sin(tilt), at = (j: number) => { const px = J[j * 2] * c.dir, py = J[j * 2 + 1]; return [x + (px * ct - py * st) * s - look.x * 0.04, y + (px * st + py * ct) * s - look.y * 0.02] }
-        for (const [a, b] of CHART) { const A = at(a), B = at(b); thread(A[0], A[1], B[0], B[1], (a >= 19 && a < 25) || (b >= 19 && b < 25) ? 0.12 : 0.34) }
-        for (const j of [12, 0, 1, 2, 3, 6, 8, 4, 13, 15, 16, 18]) { const [px, py] = at(j); if (stars < MOST) liveStars.set([0, py, 0.40 + 0.9 * s, 0.2, j / 27, j % 3 ? 0.5 : 0.95, 0, px], stars++ * 8) }
+        const s = c.size * (aspect > 1.05 ? 1 : 0.8), lap = still ? 0.62 : t / c.lap + c.from, span = aspect + s * 2.6
+        // it surges and eases rather than sliding along at one speed, and rides a long swell
+        const run = lap % 1, surge = 0.012 * Math.sin(run * TAU * 3), x = (-span + (run + surge) * 2 * span) * c.dir, y = c.y + 0.055 * Math.sin(x * 1.7 + i * 2) + 0.02 * Math.sin(x * 4.1 + i), tilt = Math.atan(0.0935 * Math.cos(x * 1.7 + i * 2) + 0.05 * Math.cos(x * 4.1 + i))
+        pose(((run + surge) * 2 * span) / s / STRIDE, strokes)
+        for (const q of [feline, dust]) {
+          use(q); gl.uniform4fv(q.u("S"), strokes); gl.uniform4f(q.u("cat"), x, y, s * c.dir, [1, 0.95][i] * on); gl.uniform1f(q.u("tilt"), tilt)
+          if (q === feline) { gl.uniform1f(q.u("own"), i * 5.3); gl.bindVertexArray(bare); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, TILES[0] * TILES[1]) } else if (!still) { gl.bindVertexArray(sparks.vao); gl.drawArrays(gl.POINTS, 0, SPARKS) }
+        }
       })
-      gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, live, 0, n * 12); threads(liveBuf.vao, n, 1)
-      gl.bindBuffer(gl.ARRAY_BUFFER, liveStarBuf.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, liveStars, 0, stars * 8); use(star); gl.bindVertexArray(liveStarBuf.vao); gl.drawArrays(gl.POINTS, 0, stars)
+      if (n) { gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, live, 0, n * 12); threads(liveBuf.vao, n, 1) }
       if (!still) frame = seen && !document.hidden ? requestAnimationFrame(draw) : 0
     }
     size()

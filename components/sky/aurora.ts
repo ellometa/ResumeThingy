@@ -56,7 +56,7 @@ void main() {
   if (mask > 0.0) {
     float t = time * 0.11;
     vec2 q = (uv - 0.5) * vec2(res.x / res.y, 1.0) * 1.12;
-    float pitch = 0.38 + look.y * 0.035, yaw = look.x * 0.05;
+    float pitch = 0.22 + look.y * 0.035, yaw = look.x * 0.05;
     float cp = cos(pitch), sp = sin(pitch), cy = cos(yaw), sy = sin(yaw);
     vec3 d = vec3(q.x, q.y * cp + sp, cp - q.y * sp);
     d = vec3(d.x * cy + d.z * sy, d.y, d.z * cy - d.x * sy);

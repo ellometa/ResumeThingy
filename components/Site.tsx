@@ -65,6 +65,11 @@ function Projects() {
   )
 }
 
+/** Text with the parts that match `mark` (one capture group) set brighter. */
+function Marked({ text, mark }: { text: string; mark: RegExp }) {
+  return text.split(mark).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
+}
+
 export default function Site() {
   return (
     <div>
@@ -128,16 +133,18 @@ export default function Site() {
 
           <section id="experience" className="section">
             <div className="section-h"><h2 className="dot">Experience</h2></div>
-            <div className="panel rows">
+            <div className="roles">
               {data.experience.map((e) => (
-                <article key={e.org} className="row">
-                  <p className="when">{e.period}</p>
+                <article key={e.org} className="role">
                   <div>
+                    <p className="proj-meta"><Marked text={e.period} mark={/(Present)/} /></p>
                     <h3>{e.title}</h3>
                     <p className="org">{e.org}</p>
-                    {e.stack && <p className="org">{e.stack}</p>}
-                    {e.points.length > 0 && <ul className="points">{e.points.map((t) => <li key={t}>{t}</li>)}</ul>}
                   </div>
+                  <ul className="did">
+                    {e.points.map((t) => <li key={t}><Marked text={t} mark={/(\d+k?\+?)/} /></li>)}
+                    {e.stack && <li>{e.stack}</li>}
+                  </ul>
                 </article>
               ))}
             </div>
@@ -160,7 +167,7 @@ export default function Site() {
               </p>
               <p className="credits">Get close to a cat.</p>
             </div>
-            <CatPixels src="/cats/pink-rim.jpg" alt="A pink-lit ginger cat with a plaster across its nose" className="end-cat" original focus={[0.5, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout={14} introMs={500} />
+            <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="end-cat" focus={[0.5, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout introMs={500} />
           </div>
         </footer>
       </main>
