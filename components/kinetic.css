@@ -1,0 +1,14 @@
+/* The size here is the pre-script estimate (Doto advances 0.6em at every weight, plus a hair of tracking); the component then measures it. */
+.kname { position: relative; container-type: inline-size; cursor: default; }
+.kname-fit { display: inline-block; white-space: nowrap; font-size: min(var(--max), 100cqw / (var(--cols) * 0.604)); -webkit-user-select: none; user-select: none; }
+.kname .sr { text-transform: none; }
+.kname-line { display: block; }
+.kname-l { display: inline-block; }
+
+/* 0.3s of stagger + 0.6s of travel = 0.9s; the delay runs left to right, the second line a beat behind */
+@media (prefers-reduced-motion: no-preference) {
+  .kname-l { animation: kname-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--c) * 60ms + var(--r) * 40ms) backwards; }
+}
+@keyframes kname-in {
+  from { opacity: 0; font-weight: 100; transform: perspective(5em) translateY(0.16em) rotateX(-38deg); }
+}

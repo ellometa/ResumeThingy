@@ -1,8 +1,8 @@
 import data from "@/data/resume.json"
 import CatPixels from "./CatPixels"
-import FitTitle from "./FitTitle"
+import KineticName from "./KineticName"
 import FlowClip from "./FlowClip"
-import HeroBackdrop from "./HeroBackdrop"
+import NightSky from "./sky/NightSky"
 import GlitchRotate from "./GlitchRotate"
 import LocalTime from "./LocalTime"
 import ScrollShot from "./ScrollShot"
@@ -94,10 +94,10 @@ export default function Site() {
 
       <main id="top">
         <section className="hero">
-          <HeroBackdrop />
+          <NightSky className="hero-sky" label="A night sky with an aurora and the constellations Leo, Lynx, Orion, Cassiopeia, Cygnus and the Big Dipper, and cats made of starlight running through it" />
           <div className="hero-l">
             <div className="hero-t">
-              <FitTitle max={130}>Aayush<br />Yadav</FitTitle>
+              <KineticName lines={["Aayush", "Yadav"]} max={130} />
               <p className="tagline rise">{data.tagline}</p>
             </div>
             <div className="hero-b">
@@ -112,7 +112,6 @@ export default function Site() {
               </p>
             </div>
           </div>
-          <CatPixels src="/cats/rainbow.jpg" alt="A cat lit by rainbow stage lights" className="hero-cat" focus={[0.5, 0.45]} gamma={0.9} native vignette={[0.62, 0.86]} cutout />
         </section>
 
         <div className="wrap">
