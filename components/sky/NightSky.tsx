@@ -77,7 +77,7 @@ void main() {
   o = vec4(mix(BLUE, ICE, 0.35 + 0.65 * pulse) * lum * (0.55 + 1.1 * pulse) * smoothstep(1.0, 0.3, abs(side)) * on, 1.0);
 }`
 /* a cat: strokes melted into a single body of moving light. Drawn in tiles: each knows which strokes can reach it, and empty ones are dropped */
-const TILES = [28, 14]
+const TILES = [28, 16]
 const CAT_VERT = `#version 300 es
 precision highp float;
 uniform vec4 cat, S[${STROKES.length}]; uniform vec3 R[${STROKES.length}]; uniform float tilt; // cat: x, y, size (negative runs left), brightness
@@ -85,7 +85,7 @@ ${SHARED}
 out vec2 p; out float dim; flat out uint reach;
 void main() {
   vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1), n = vec2(${TILES[0]}, ${TILES[1]}), tile = vec2(gl_InstanceID % ${TILES[0]}, gl_InstanceID / ${TILES[0]});
-  vec2 lo = vec2(-1.12, -0.20), size = (vec2(1.22, 0.84) - lo) / n, mid = lo + (tile + 0.5) * size;
+  vec2 lo = vec2(-1.12, -0.20), size = (vec2(1.22, 0.98) - lo) / n, mid = lo + (tile + 0.5) * size;
   float around = length(size) * 0.5, nearest = 9.0;
   reach = 0u;
   for (int i = 0; i < ${STROKES.length}; i++) {
@@ -117,7 +117,7 @@ vec3 light(float d, float flow, float stars, float aa) {
   vec3 silk = mix(mix(BLUE, ICE, 0.25 + 0.75 * flow), GOLD, sheet * 0.9);
   vec3 c = silk * in_ * (0.10 + 0.62 * flow * flow + 0.40 * sheet * flow) + mix(ICE, GOLD, sheet * 0.6) * rim * (0.26 + 0.52 * flow) * mix(0.55, 1.0, in_);
   c += mix(ICE, GOLD, step(0.6, flow)) * stars * in_;
-  return c + silk * exp(-max(d, 0.0) * 16.0) * (0.03 + 0.20 * flow) * (1.0 - in_) * smoothstep(0.17, 0.09, d);
+  return c + mix(mix(BLUE, ICE, 0.5), GOLD, sheet * 0.6) * exp(-max(d, 0.0) * 16.0) * 0.12 * (1.0 - in_) * smoothstep(0.17, 0.09, d);
 }
 void main() {
   // silk: long folds sliding from nose to tail
@@ -129,7 +129,7 @@ void main() {
   float unit = fwidth(p.y) + 1e-5, near = body(p, ${FAR}, ${STROKES.length}), far = body(p, 0, ${FAR});
   float over = smoothstep(unit, -unit, near);
   vec3 c = light(near, max(flow, 0.22), stars, unit) + light(far, max(flow, 0.35), stars, unit) * 0.62 * (1.0 - 0.65 * over);
-  vec2 edge = smoothstep(vec2(-1.12, -0.20), vec2(-1.02, -0.10), p) * smoothstep(vec2(1.22, 0.84), vec2(1.12, 0.74), p);
+  vec2 edge = smoothstep(vec2(-1.12, -0.20), vec2(-1.02, -0.10), p) * smoothstep(vec2(1.22, 0.98), vec2(1.12, 0.88), p);
   o = vec4(c * cat.w * dim * edge.x * edge.y, 1.0);
 }`
 /* the sparks it leaves behind: stroke, place along it, seed, seed */
@@ -153,8 +153,8 @@ void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; o = vec4(col * exp(-dot(q, q) 
 
 /* Two cats: size, height, lap (s), start in the lap, direction */
 const CATS = [
-  { size: 0.46, y: -0.60, lap: 14.85, from: 0.30, dir: 1 },
-  { size: 0.25, y: 0.30, lap: 19.8, from: 0.08, dir: -1 },
+  { size: 0.46, y: -0.60, lap: 12.5, from: 0.30, dir: 1 },
+  { size: 0.25, y: 0.30, lap: 16.7, from: 0.08, dir: -1 },
 ]
 const SPARKS = 420, SWAY = 0.6 // how far the sky leans after the pointer
 const STARS = 4200, TAU = Math.PI * 2

@@ -200,6 +200,7 @@ p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
   .bar nav { order: 3; width: 100%; margin-left: 0; }
   .bar .btn { margin-left: auto; min-height: 36px; }
   .strip .r { margin-left: 0; }
+  .strip a, .facts a { padding-block: 12px; margin-block: -12px; } /* easier to tap, looks the same */
   .hero { flex-direction: column; min-height: 0; }
   .hero-l { display: contents; }
   .hero-t { order: 1; width: 100%; padding: 6vh 20px 18px; }

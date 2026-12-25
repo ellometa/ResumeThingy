@@ -85,7 +85,7 @@ const ramp = (from: number, to: number, v: number) => {
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
 
-const BLUE = [0.27, 0.56, 1], YELLOW = [1, 0.8, 0.28]
+const BLUE = [0.15, 0.47, 0.95], YELLOW = [1, 0.8, 0.28]
 const smooth = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 /** Re-tints a colour onto a blue / yellow pair: warm and green hues go yellow, cool and violet go blue, pink goes yellow. Brightness and whiteness are kept. */
 function duo(r: number, g: number, b: number): [number, number, number] {
@@ -95,8 +95,8 @@ function duo(r: number, g: number, b: number): [number, number, number] {
   h = (h * 60 + 360) % 360
   const toBlue = smooth(150, 210, h) * (1 - smooth(290, 330, h))
   const tint = [0, 1, 2].map((i) => YELLOW[i] + (BLUE[i] - YELLOW[i]) * toBlue)
-  const k = mx / Math.max(...tint)
-  const keep = 1 - Math.min(1, (d / mx) * 1.6)
+  const k = (mx / Math.max(...tint)) * (1 - 0.42 * toBlue) // the blues sit deeper, like the night sky behind the page
+  const keep = (1 - Math.min(1, (d / mx) * 1.6)) * (1 - 0.15 * toBlue)
   return [0, 1, 2].map((i) => tint[i] * k * (1 - keep) + mx * keep) as [number, number, number]
 }
 
